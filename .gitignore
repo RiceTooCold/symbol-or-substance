@@ -1,0 +1,8 @@
+# data lives in the team Drive, never in git
+data/
+*.parquet
+
+.venv/
+__pycache__/
+.DS_Store
+.env
