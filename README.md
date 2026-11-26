@@ -39,6 +39,19 @@
 DECISIONS.md   已定的範圍與做法
 AGENTS.md      協作規範
 docs/          提案
+src/symsub/    管線程式，uv run python -m symsub.<模組>
+  cohort       樣本名單、分圈
+  corpus       抓 EDGAR 年報、切章節、抽 AI 段落
+  external     PPUBS 專利、H-1B、SEC XBRL
+  classify     LLM 分類與結果檢查（信度、稽核抽樣）
+  panel        組 firm-year panel
+analysis/      H1–H3、RQ2 的分析與圖，一個 script 出一組表或圖
+codebook/      codebook 與編碼指引；人工編碼的樣本與結果是資料，放 Drive
+report/        期末報告
+tests/         uv run pytest
 ```
 
-程式、codebook 等資料夾由第一個需要的 PR 建立，並更新這一節。
+- 資料夾由第一個需要的 PR 建立，並更新這一節；上面列的還不一定存在。
+- `symsub` 每塊先是一個 `.py` 檔，長到一個檔放不下再拆成資料夾。
+- notebook 可以在本地用來探索，但不進 `main`；結果要留就改寫成 `analysis/` 的 script。
+- 塊和塊之間靠 `data/` 裡的檔案銜接：讀上一塊的產出、寫自己的產出，這樣某一塊可以單獨重跑。
