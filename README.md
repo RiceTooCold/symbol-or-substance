@@ -31,7 +31,8 @@
 
 1. 讀 `DECISIONS.md`，再讀 `docs/proposal.pdf` 的研究設計。
 2. 協作規範在 `AGENTS.md`，人和 agent 共用。
-3. 資料與產出放 [Google Drive](https://drive.google.com/drive/folders/1X3_TGIc_i3phE2ofFtxdmMS0ne9VOaQ9)，不進 git；本地放 `data/`，結構和 Drive 一致。
+3. 裝 [uv](https://docs.astral.sh/uv/)，執行 `uv sync`；把 `.env.example` 複製成 `.env`，填入 SEC 要求的聯絡人（`SEC_USER_AGENT`）。
+4. 資料與產出放 [Google Drive](https://drive.google.com/drive/folders/1X3_TGIc_i3phE2ofFtxdmMS0ne9VOaQ9)，不進 git；本地放 `data/`，結構和 Drive 一致。
 
 ## 結構
 
