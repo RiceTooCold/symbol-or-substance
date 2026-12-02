@@ -17,6 +17,7 @@ import argparse
 import gzip
 import io
 import json
+import re
 import time
 from pathlib import Path
 
@@ -84,7 +85,8 @@ def wanted(form: str, doc_type: str) -> bool:
     if form in ("10-K", "10-KT"):
         return doc_type.startswith("EX-13")  # annual report to shareholders, incorporated by reference
     if form == "40-F":
-        return doc_type.startswith("EX-99")  # annual information form, MD&A, financial statements
+        # annual information form, MD&A, financial statements: EX-99.*, or EX-1 to EX-3 (Colliers)
+        return doc_type.startswith("EX-99") or re.fullmatch(r"EX-[123](\.\d+)?", doc_type) is not None
     return False  # 20-F: exhibits are certifications, charters and consents (pilot, #5)
 
 

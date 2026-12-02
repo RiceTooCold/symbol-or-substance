@@ -48,6 +48,9 @@ def test_wanted_documents():
     assert not wanted("10-K", "EX-21")
     assert not wanted("10-K", "EX-31.1")
     assert wanted("40-F", "EX-99.1")
+    assert wanted("40-F", "EX-1") and wanted("40-F", "EX-3")  # Colliers puts AIF, statements, MD&A here
+    assert not wanted("40-F", "EX-23") and not wanted("40-F", "EX-31")
+    assert not wanted("10-K", "EX-1")
     assert wanted("20-F", "20-F")
     assert not wanted("20-F", "EX-99.1")
 
