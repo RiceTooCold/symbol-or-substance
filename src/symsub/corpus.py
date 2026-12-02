@@ -20,6 +20,7 @@ import json
 import time
 from pathlib import Path
 
+import httpx
 import pandas as pd
 
 from symsub.cohort import ANNUAL_FORMS
@@ -173,6 +174,24 @@ def step_filings(pilot: bool) -> None:
     print((len(ciks) - have).to_string())
 
 
+SERVER_ERROR = object()
+
+
+def get_or_server_error(client: SecClient, url: str) -> bytes | None | object:
+    """client.get, but a 5xx that outlasts the retries returns SERVER_ERROR instead of stopping the run.
+
+    Some EDGAR index pages answer 504 every time (0001681459-22-000005, a 25 MB
+    filing). 429 and network errors still raise: those mean stop, not skip.
+    """
+    try:
+        return client.get(url)
+    except httpx.HTTPStatusError as e:
+        if not e.response.is_server_error:
+            raise
+        print(f"  server error {e.response.status_code}, skipped: {url}", flush=True)
+        return SERVER_ERROR
+
+
 def step_documents() -> None:
     filings = pd.read_csv(FILINGS_CSV, dtype=str)
     start = time.monotonic()
@@ -183,9 +202,11 @@ def step_documents() -> None:
             base = FILINGS_DIR / f.cik / f.accession
             index_path = base / "index.htm.gz"
             if not index_path.exists():
-                body = client.get(ARCHIVE_URL.format(cik=int(f.cik), folder=folder, name=f"{f.accession}-index.htm"))
-                if body is None:
-                    rows.append({"cik": f.cik, "fy": f.fy, "accession": f.accession, "status": "no_index"})
+                url = ARCHIVE_URL.format(cik=int(f.cik), folder=folder, name=f"{f.accession}-index.htm")
+                body = get_or_server_error(client, url)
+                if body is None or body is SERVER_ERROR:
+                    status = "no_index" if body is None else "index_error"
+                    rows.append({"cik": f.cik, "fy": f.fy, "accession": f.accession, "status": status})
                     continue
                 write_atomic(index_path, body, compress=True)
             docs = parse_index(gzip.decompress(index_path.read_bytes()))
@@ -200,16 +221,16 @@ def step_documents() -> None:
                 if keep:
                     path = base / f"{d.document}.gz"
                     if not path.exists():
-                        body = client.get(ARCHIVE_URL.format(cik=int(f.cik), folder=folder, name=d.document))
-                        if body is None:
-                            row["status"] = "missing"
+                        body = get_or_server_error(client, ARCHIVE_URL.format(cik=int(f.cik), folder=folder, name=d.document))
+                        if body is None or body is SERVER_ERROR:
+                            row["status"] = "missing" if body is None else "document_error"
                             rows.append(row)
                             continue
                         write_atomic(path, body, compress=True)
                     row["status"], row["stored_bytes"] = "stored", path.stat().st_size
                 rows.append(row)
             if i % 200 == 0:
-                print(f"  {i}/{len(filings)} filings, {client.requests} requests, {client.bytes / 1e6:.0f} MB")
+                print(f"  {i}/{len(filings)} filings, {client.requests} requests, {client.bytes / 1e6:.0f} MB", flush=True)
         requests, fetched = client.requests, client.bytes
 
     docs = pd.DataFrame(rows)
