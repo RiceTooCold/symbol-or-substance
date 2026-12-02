@@ -47,8 +47,15 @@ ARCHIVE_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
 
 
 def fiscal_year(report_date: str) -> int:
-    """Compustat convention: fiscal years ending January-May belong to the previous year."""
-    year, month = int(report_date[:4]), int(report_date[5:7])
+    """Compustat convention: fiscal years ending January-May belong to the previous year.
+
+    A year ending in the first 7 days of a month counts as ending the month
+    before, so 52/53-week years that drift between late May and early June
+    (Cal-Maine: 2022-05-28, 2023-06-03) keep consecutive fiscal years.
+    """
+    year, month, day = int(report_date[:4]), int(report_date[5:7]), int(report_date[8:10])
+    if day <= 7:
+        year, month = (year - 1, 12) if month == 1 else (year, month - 1)
     return year - 1 if month <= 5 else year
 
 

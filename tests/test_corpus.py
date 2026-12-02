@@ -10,6 +10,13 @@ def test_fiscal_year_follows_compustat():
     assert fiscal_year("2022-12-31") == 2022
 
 
+def test_fiscal_year_first_week_counts_as_previous_month():
+    # Cal-Maine's 52/53-week years drift across the May/June boundary
+    assert [fiscal_year(d) for d in ["2022-05-28", "2023-06-03", "2024-06-01", "2025-05-31"]] == [2021, 2022, 2023, 2024]
+    assert fiscal_year("2023-01-01") == 2022  # retailer ending first week of January -> December 2022
+    assert fiscal_year("2023-07-01") == 2023  # first week of July -> June, still the same year
+
+
 def filing(acc, form, filed, report, cik="1"):
     return {
         "cik": cik, "accessionNumber": acc, "form": form, "filingDate": filed,
