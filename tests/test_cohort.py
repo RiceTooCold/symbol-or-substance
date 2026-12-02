@@ -1,6 +1,6 @@
 import pandas as pd
 
-from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core
+from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates
 
 
 def row(adsh, cik, form, filed, afs="1-LAF"):
@@ -49,3 +49,13 @@ def test_keep_core_drops_named_exceptions_only_when_one_core_exists():
     )
     out = keep_core(edges).groupby("src")["dst"].apply(sorted).to_dict()
     assert out == {"3841": ["339112"], "5812": ["711110", "722110"], "2834": ["325412"]}
+
+
+def test_parent_candidates_walks_up_to_the_two_digit_group():
+    cand = pd.Series(
+        {"7371": ["62-63"], "7372": ["58-60"], "5511": ["45-47"], "6141": ["64-66"]}
+    )
+    assert parent_candidates("7370", cand) == ("737", ["58-60", "62-63"])
+    assert parent_candidates("5500", cand) == ("55", ["45-47"])  # 550x missing, falls back to 55xx
+    assert parent_candidates("6199", cand) == ("61", ["64-66"])  # SEC code outside SIC 1987
+    assert parent_candidates("9995", cand) == (None, None)

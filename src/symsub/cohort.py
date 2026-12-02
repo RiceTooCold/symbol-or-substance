@@ -247,11 +247,30 @@ def sic_to_sectors(steps: list[pd.DataFrame], core_only: bool = True) -> pd.Data
     return chain.dropna(subset=["sector"])[["sic", "sector"]].drop_duplicates()
 
 
+def parent_candidates(sic: str, cand: pd.Series) -> tuple[str | None, list[str] | None]:
+    """For a SIC missing from the 1987 concordance, pool the sectors of its parent group.
+
+    SEC assigns group codes (7370, 5500) and some codes outside SIC 1987 (3576,
+    6199). Drop trailing digits until some SIC 1987 codes share the prefix; stop
+    at the two-digit major group.
+    """
+    for k in (3, 2):
+        prefix = sic[:k]
+        hits = cand[cand.index.str.startswith(prefix)]
+        if len(hits):
+            return prefix, sorted({s for sectors in hits for s in sectors})
+    return None, None
+
+
 def sector_table(sics: pd.Series, pairs: pd.DataFrame) -> pd.DataFrame:
     """One row per SIC: resolved sector, or the candidates if still ambiguous."""
     cand = pairs.groupby("sic")["sector"].agg(lambda s: sorted(set(s)))
     df = pd.DataFrame({"sic": sorted(set(sics.dropna()))})
     df["candidates"] = df["sic"].map(cand)
+    df["via_parent"] = None
+    for i in df.index[df["candidates"].isna()]:
+        prefix, sectors = parent_candidates(df.at[i, "sic"], cand)
+        df.at[i, "via_parent"], df.at[i, "candidates"] = prefix, sectors
     n = df["candidates"].map(lambda c: len(c) if isinstance(c, list) else 0)
     df["status"] = n.map(lambda k: "unmatched" if k == 0 else "resolved" if k == 1 else "ambiguous")
     df["oecd_sector"] = df["candidates"].where(n == 1).str[0]
