@@ -21,14 +21,14 @@ Writes:
 Run: uv run python -m symsub.cohort
 """
 
-import os
 import re
 import zipfile
 from pathlib import Path
 
 import httpx
 import pandas as pd
-from dotenv import load_dotenv
+
+from symsub.sec import download, sec_user_agent
 
 DATA_DIR = Path("data")
 FSDS_DIR = DATA_DIR / "raw" / "sec_fsds"
@@ -135,28 +135,6 @@ DIVISION_TO_SECTOR = _division_to_sector()
 
 def quarters(year: int) -> list[str]:
     return [f"{year}q{q}" for q in range(1, 5)]
-
-
-def sec_user_agent() -> str:
-    load_dotenv()
-    ua = os.environ.get("SEC_USER_AGENT")
-    if not ua:
-        raise SystemExit("SEC_USER_AGENT is not set; copy .env.example to .env and fill it in.")
-    return ua
-
-
-def download(url: str, path: Path, client: httpx.Client) -> Path:
-    if path.exists():
-        return path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".part")
-    with client.stream("GET", url) as r:
-        r.raise_for_status()
-        with tmp.open("wb") as f:
-            for chunk in r.iter_bytes():
-                f.write(chunk)
-    tmp.rename(path)
-    return path
 
 
 # --- cohort ----------------------------------------------------------------
