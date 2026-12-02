@@ -68,7 +68,7 @@ WAYBACK_URL = "https://web.archive.org/web/{snapshot}id_/{url}"
 
 # Ring 0, the AI-producing core (proposal, section 3.2): semiconductors,
 # computer hardware, software, cloud and interactive media. Takes precedence
-# over the OECD mapping. Draft pending team review.
+# over the OECD mapping. See DECISIONS.md.
 RING0_SIC = {
     "3674",  # semiconductors and related devices
     "3570", "3571", "3572", "3575", "3576", "3577",  # computer hardware
