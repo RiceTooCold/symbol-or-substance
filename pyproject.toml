@@ -1,0 +1,20 @@
+[project]
+name = "symsub"
+version = "0.1.0"
+description = "Symbolic vs. substantive AI disclosure in annual reports"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "pandas>=3.1.1",
+    "python-calamine>=0.10.0",
+    "python-dotenv>=1.2.4",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
