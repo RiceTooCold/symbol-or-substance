@@ -1,6 +1,6 @@
 import pandas as pd
 
-from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates
+from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates, assign_ring
 
 
 def row(adsh, cik, form, filed, afs="1-LAF"):
@@ -59,3 +59,12 @@ def test_parent_candidates_walks_up_to_the_two_digit_group():
     assert parent_candidates("5500", cand) == ("55", ["45-47"])  # 550x missing, falls back to 55xx
     assert parent_candidates("6199", cand) == ("61", ["64-66"])  # SEC code outside SIC 1987
     assert parent_candidates("9995", cand) == (None, None)
+
+
+def test_assign_ring():
+    assert assign_ring("3674", "26") == (0, "ring0_list")  # ring 0 list wins over OECD sector
+    assert assign_ring("6021", "64-66") == (1, "oecd_sector")  # finance: high
+    assert assign_ring("2834", "21") == (2, "oecd_sector")  # pharma: medium-low
+    assert assign_ring("7011", "16-18; 58-60") == (1, "candidates_same_ring")
+    assert assign_ring("6798", "64-66; 68") == (None, "pending")  # finance vs real estate
+    assert assign_ring("9999", None) == (None, "no_sector")

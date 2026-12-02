@@ -8,11 +8,14 @@ Sectors: SIC 1987 is chained through the Census concordances
 the OECD digital-intensity taxonomy (Calvino et al., 2018, Table 3). Census has
 taken the concordance files offline; they are fetched from the Internet Archive.
 
+Rings: ring 0 is a fixed SIC list; otherwise OECD high and medium-high -> 1,
+medium-low and low -> 2.
+
 Writes:
   data/raw/sec_fsds/2022q{1..4}.zip    raw SEC downloads (skipped if present)
   data/raw/concordances/*.xls(x)       raw Census concordances (skipped if present)
   data/cohort/filers_2022.csv          every firm's base annual report filed in 2022
-  data/cohort/cohort.csv               firms whose base report is a large accelerated filer
+  data/cohort/cohort.csv               large accelerated filers, with OECD sector and ring
   data/cohort/sic_sectors.csv          OECD sector per SIC code in the cohort
 
 Run: uv run python -m symsub.cohort
@@ -62,6 +65,16 @@ CONCORDANCES = {
     ),
 }
 WAYBACK_URL = "https://web.archive.org/web/{snapshot}id_/{url}"
+
+# Ring 0, the AI-producing core (proposal, section 3.2): semiconductors,
+# computer hardware, software, cloud and interactive media. Takes precedence
+# over the OECD mapping. Draft pending team review.
+RING0_SIC = {
+    "3674",  # semiconductors and related devices
+    "3570", "3571", "3572", "3575", "3576", "3577",  # computer hardware
+    "7370", "7371", "7372", "7373", "7374",  # software, IT services, data processing, interactive media
+}
+OUTER_RING = {"High": 1, "Medium-high": 1, "Medium-low": 2, "Low": 2}
 
 # Calvino et al. (2018), Table 3, "global" indicator, quartile for 2013-15.
 # ISIC Rev.4 division range -> (sector, digital intensity).
@@ -280,6 +293,19 @@ def sector_table(sics: pd.Series, pairs: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def assign_ring(sic: str, candidates: str | None) -> tuple[int | None, str]:
+    """Ring and the basis for it; None while the candidate sectors span rings 1 and 2."""
+    if sic in RING0_SIC:
+        return 0, "ring0_list"
+    if not isinstance(candidates, str):
+        return None, "no_sector"
+    rings = {OUTER_RING[OECD_SECTORS[k][1]] for k in candidates.split("; ")}
+    if len(rings) == 1:
+        basis = "oecd_sector" if ";" not in candidates else "candidates_same_ring"
+        return rings.pop(), basis
+    return None, "pending"
+
+
 def _status_counts(table: pd.DataFrame, cohort: pd.DataFrame) -> pd.DataFrame:
     firms = cohort["sic"].map(table.set_index("sic")["status"]).fillna("no_sic").value_counts()
     codes = table["status"].value_counts()
@@ -300,6 +326,11 @@ def main() -> None:
     steps = read_concordances()
     table = sector_table(cohort["sic"], sic_to_sectors(steps))
     table["firms"] = table["sic"].map(cohort["sic"].value_counts())
+    rings = [assign_ring(s, c) for s, c in zip(table["sic"], table["candidates"])]
+    table["ring"] = pd.array([r for r, _ in rings], dtype="Int64")
+    table["ring_basis"] = [b for _, b in rings]
+    cohort = cohort.merge(table[["sic", "oecd_sector", "ring", "ring_basis"]], on="sic", how="left")
+    cohort["ring_basis"] = cohort["ring_basis"].fillna("no_sic")
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     filers.to_csv(OUT_DIR / "filers_2022.csv", index=False)
@@ -314,6 +345,9 @@ def main() -> None:
     print(_status_counts(before, cohort).to_string())
     print("\nSIC -> OECD sector, core pieces only:")
     print(_status_counts(table, cohort).to_string())
+    print("\nring by basis (firms):")
+    ring = cohort["ring"].astype("string").fillna("undecided")
+    print(pd.crosstab(cohort["ring_basis"], ring, margins=True).to_string())
 
 
 if __name__ == "__main__":
