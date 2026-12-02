@@ -43,6 +43,7 @@ docs/          提案
 src/symsub/    管線程式，uv run python -m symsub.<模組>
   cohort       樣本名單、分圈
   corpus       抓 EDGAR 年報、切章節、抽 AI 段落
+  sec          共用的 SEC 下載工具（User-Agent、限速、重試）
   external     PPUBS 專利、H-1B、SEC XBRL
   classify     LLM 分類與結果檢查（信度、稽核抽樣）
   panel        組 firm-year panel
