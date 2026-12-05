@@ -39,7 +39,7 @@
 ```
 DECISIONS.md   已定的範圍與做法
 AGENTS.md      協作規範
-docs/          提案
+docs/          提案；corpus.md 是章節對照、切段規則與 AI 字典
 src/symsub/    管線程式，uv run python -m symsub.<模組>
   cohort       樣本名單、分圈
   corpus       抓 EDGAR 年報、切章節、抽 AI 段落
