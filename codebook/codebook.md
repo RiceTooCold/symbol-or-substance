@@ -74,12 +74,13 @@ flowchart TD
 - AI used by attackers or other bad actors (AI-generated phishing, deepfakes).
 - A person's AI expertise or past AI roles, as in director and officer biographies, unless `TARGET` says the person is responsible for AI at the Company.
 - Competition for AI talent in the labor market ("we compete for employees with AI skills"), unless `TARGET` says what the Company itself is hiring or training.
+- AI with no owner stated: "the use of AI", "developments in AI", "the spread of generative AI", "we may not keep pace with AI". Own AI needs `TARGET` to attribute the AI to the Company (we, our, the Company, or its products), directly or through a pronoun that `CONTEXT` resolves. A risk to the Company is not the same as the Company's AI.
 
 ### Label: `external_ai`
 
 **Definition.** `TARGET` refers to AI, but the AI belongs to others or to the environment the Company operates in. A vendor's AI tool that the Company itself deploys is not external.
 
-**Clarification.** Covers competitors', customers', suppliers' and attackers' AI, general AI risk to the industry, AI regulation in general, macro trends, demand driven by others' AI, individuals' AI background, competition for AI talent, and statements that the Company does not use AI.
+**Clarification.** Covers competitors', customers', suppliers' and attackers' AI, general AI risk to the industry, AI regulation in general, macro trends, demand driven by others' AI, individuals' AI background, competition for AI talent, AI with no owner stated, and statements that the Company does not use AI.
 
 **Negative clarification.** If the Company's own AI is also present, choose `own_ai`.
 
@@ -97,6 +98,9 @@ flowchart TD
 | "We use a third-party generative AI tool to draft customer-service replies." | `own_ai` | Own use of a vendor's AI |
 | "Threat actors increasingly use AI to craft convincing phishing emails targeting our employees." | `external_ai` | Attackers' AI |
 | "Ms. Reyes previously led the machine-learning research group at a global software company." | `external_ai` | A director's background, not the Company's AI |
+| "Results may vary with shifts in the technology landscape such as AI." | `external_ai` | No owner of the AI is stated |
+| "Our staff may lack the skills that future AI tools will demand." | `external_ai` | A risk to the Company, but no AI of the Company's is stated |
+| "Our increasing use of AI in our operations may expose us to new cyber risks." | `own_ai` | "Our use" attributes the AI to the Company |
 
 ## Q3. Substantive or symbolic?
 
@@ -108,7 +112,7 @@ flowchart TD
 
 | Type | What qualifies | Example (synthetic) |
 |---|---|---|
-| `named_system` | An AI system, product, model or tool called by its proper name (product name, model name, version), own or vendor-supplied, tied to the Company's activity. A named product or platform that is not itself AI counts only when `TARGET` ties AI to it ("AI features in our Ledgerline platform") | "our Atlas forecasting model" |
+| `named_system` | An AI system, product, model or tool called by its proper name (product name, model name, version), own or vendor-supplied, tied to the Company's activity. "Itself AI" means the name or `TARGET` presents it as an AI model, assistant, agent or AI feature. A named product or platform that is not itself AI counts only when `TARGET` says what the AI does in it ("Ledgerline uses machine learning to flag duplicate invoices"); an AI label on the name does not ("the AI-native Ledgerline platform") | "our Atlas forecasting model" |
 | `specified_task` | A task the AI performs, stated so it can be restated as "the AI does X to Y" with a specific operation (detect, forecast, classify, recommend, generate) on a specific object (transactions, store demand, images); applies to products as well as internal processes. Task names in a list count ("churn prediction, invoice matching") | "machine-learning models score each card transaction for fraud in real time" |
 | `number` | A numeric quantity that measures the Company's AI itself: spending, users, share, count, sales of an AI offering, the price of an AI acquisition, or a stated result of the Company's AI (accuracy, time saved, volume processed) | "AI-assisted tools are used by 12,000 employees" |
 | `governance_body` | A specific committee, named officer or role, or dedicated team stated to oversee or run the Company's AI | "the Audit Committee oversees our AI risk program" |
@@ -124,7 +128,7 @@ flowchart TD
 - The words AI, machine learning or generative AI themselves.
 - Generic categories: "AI-powered tools", "our AI capabilities", "advanced analytics".
 - Generic operations on generic objects: "analyze data", "improve targeting", "enhance customer insights", "optimize operations".
-- A product, platform or business-unit name with no AI tied to it in `TARGET`.
+- A product, platform or business-unit name with no AI tied to it in `TARGET`, or with only an AI label: "AI-native", "AI-powered", "infused with AI", "uses AI, machine learning and analytics to drive efficiency".
 - Technology types, which are not proper names: "large language models", "neural networks", "computer vision", "our AI chatbot".
 - A business area or a goal without what the AI does: "we use AI in our operations", "AI across our supply chain", "AI in claims handling to support faster decisions".
 - A named partner in a collaboration, memorandum or exploration with no signed transaction ("a memorandum with Brightwell Systems on possible uses of AI").
@@ -132,7 +136,7 @@ flowchart TD
 - Vague quantities ("several pilots", "millions of dollars", "a significant number of employees").
 - Numbers that are not about the Company's AI (total revenue, total R&D), including totals that merely include AI ("capital expenditures of $2.3 billion, including technology and AI").
 - The Board of Directors or "management" in general, or a body that oversees a list of risks with AI as one item.
-- A statement that policies exist, with no name and no provision ("we have policies to promote responsible AI use").
+- A statement that policies exist, with no name and no provision ("we have policies to promote responsible AI use"). A provision is a rule about how the Company's AI is built, used or checked; monitoring or complying with laws is not one.
 - The name of a law or regulation (the EU AI Act), even when it applies to the Company.
 - A third-party product named without the Company's own activity ("tools such as ChatGPT could disrupt our industry").
 
@@ -152,6 +156,7 @@ flowchart TD
 | "Our models handle churn prediction, invoice matching and shelf-gap detection." | `substantive` | `specified_task`: each item says what the AI does |
 | "We use AI in claims handling to support faster decisions." | `symbolic` | A business area and a goal, not what the AI does |
 | "We launched Scribewell, a generative AI drafting assistant, across our productivity suite." | `substantive` | `named_system` |
+| "Ledgerline, our AI-powered accounting platform, helps clients close their books faster." | `symbolic` | Ledgerline is not itself AI, and the text gives only an AI label and a goal |
 | "Our board's Technology Committee reviews AI risks each quarter." | `substantive` | `governance_body` |
 | "Since 2024 we have been exploring generative AI across several functions." | `symbolic` | A year is not an anchor |
 | "Our proprietary large language models power our platform." | `symbolic` | A technology type, not a name |
@@ -176,6 +181,10 @@ If more than one fits, take the first that applies, in this order:
 2. `governance`: the point is who is accountable or what rules apply.
 3. `product` or `internal_process`: the AI is in what the Company sells, or in its own operations.
 4. `investment_strategy`: none of the above.
+
+Two boundaries:
+- Reliance on AI that vendors supply to the Company, where the point is that the vendor could fail or be disrupted, is `risk`.
+- A statement of AI strategy about what the Company sells to clients is `product`. An AI acquisition or investment is `investment_strategy`, even when the acquired AI is later sold.
 
 ### `status`: how far along the AI activity is
 
