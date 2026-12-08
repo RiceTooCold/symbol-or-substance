@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import time
 from datetime import datetime, timezone
 from urllib.request import Request, urlopen
@@ -22,7 +23,7 @@ def local_model_info(model):
     return {"ollama_digest": found["digest"], "ollama_version": version}
 
 
-def label_schema(*, enforce_category_fields=False, enforce_governance_status=False):
+def label_schema(*, enforce_category_fields=False, enforce_governance_status=False, evidence_pattern=None):
     def nullable_enum(values):
         return {"enum": [*sorted(values), None]}
 
@@ -37,6 +38,8 @@ def label_schema(*, enforce_category_fields=False, enforce_governance_status=Fal
         "needs_review": {"type": "boolean"},
         "review_note": {"type": ["string", "null"]},
     }
+    if evidence_pattern:
+        fields["evidence"]["pattern"] = evidence_pattern
     label = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
     if enforce_category_fields or enforce_governance_status:
         own = {**fields, "category": {"enum": ["own_ai"]}, "substance": {"enum": ["symbolic", "substantive"]},
@@ -57,6 +60,33 @@ def label_schema(*, enforce_category_fields=False, enforce_governance_status=Fal
     }, "required": ["labels"], "additionalProperties": False}
 
 
+# Folding is only used to diagnose a rejected quote. Acceptance still checks the raw response.
+QUOTE_PUNCTUATION = str.maketrans({ch: "-" for ch in "‐‑‒–—−"} | {"‘": "'", "’": "'", "“": '"', "”": '"'})
+
+
+def quote_retry_hint(folder, target):
+    attempt_number = int(folder.name.removeprefix("attempt-"))
+    prior_response = folder.parent / f"attempt-{attempt_number-1}" / "response.txt"
+    if not prior_response.is_file():
+        return None, None
+    try:
+        quote = json.loads(prior_response.read_text())["labels"][0]["evidence"]
+    except (ValueError, TypeError, KeyError, IndexError):
+        return None, None
+    if not isinstance(quote, str) or not quote or quote in target:
+        return None, None
+    position = target.translate(QUOTE_PUNCTUATION).find(quote.translate(QUOTE_PUNCTUATION))
+    if position < 0:
+        return None, None
+    exact = target[position:position + len(quote)]
+    if exact == quote:
+        return None, None
+    # Exclude only characters absent everywhere in TARGET. Every literal excerpt remains possible.
+    absent = sorted({a for a, b in zip(quote, exact) if a != b and a not in target})
+    pattern = "^[^" + "".join(re.escape(char) for char in absent) + "]*$" if absent else None
+    return exact, pattern
+
+
 def classify_local(row, folder, rules, model, correction=None, *, model_info):
     folder.mkdir(parents=True, exist_ok=False)
     category_error = bool(correction and ("own_ai attributes" in correction or "non-own AI" in correction))
@@ -65,8 +95,16 @@ def classify_local(row, folder, rules, model, correction=None, *, model_info):
         correction += (" Choose the category independently. For every own_ai entry, including symbolic entries,"
                        " choose one content_type and one status from the codebook. Use not_stated when the"
                        " stage is unspecified. Both fields are null for external_ai and not_ai.")
+    evidence_pattern = None
+    if correction and "verbatim substring of TARGET" in correction and folder.name.startswith("attempt-"):
+        spelling, evidence_pattern = quote_retry_hint(folder, row["target"])
+        if spelling:
+            correction += (" A previous quotation differed in typography. Its spelling in TARGET is "
+                           + json.dumps(spelling, ensure_ascii=False)
+                           + ". Choose your label and supporting excerpt independently.")
     payload = {"model": model, "messages": passage_messages(row, rules, correction), "stream": False,
-               "format": label_schema(enforce_category_fields=category_error, enforce_governance_status=governance_error),
+               "format": label_schema(enforce_category_fields=category_error, enforce_governance_status=governance_error,
+                                      evidence_pattern=evidence_pattern),
                "think": False,
                "options": {"temperature": 0, "seed": 42, "num_ctx": 16384, "num_predict": 2048}}
     save_json(folder / "request.json", payload)

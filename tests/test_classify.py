@@ -131,3 +131,18 @@ def test_ollama_uses_the_same_blind_prompt_and_saves_its_native_receipt(tmp_path
     assert annotation["passage_id"] == "private-id"
     assert receipt["response_id"] == "receipt-time" and receipt["ollama_digest"] == "pinned"
     assert receipt["usage"]["total_tokens"] == 200 and receipt["usage"]["cost"] == 0
+
+
+def test_typographic_retry_still_allows_every_original_excerpt(tmp_path):
+    import re
+    from symsub.ollama_pilot import quote_retry_hint
+
+    previous = tmp_path / "attempt-1"
+    previous.mkdir()
+    (previous / "response.txt").write_text(json.dumps({"labels": [{"evidence": "AI-driven tools"}]}))
+    target = "AI‑driven tools support testing."
+    hint, pattern = quote_retry_hint(tmp_path / "attempt-2", target)
+    assert hint == "AI‑driven tools" and not re.fullmatch(pattern, "AI-driven tools")
+    assert all(re.fullmatch(pattern, target[i:j]) for i in range(len(target)) for j in range(i+1, len(target)+1))
+    # An ASCII hyphen elsewhere in TARGET must remain possible.
+    assert quote_retry_hint(tmp_path / "attempt-2", target + " Test-case.") == (hint, None)
