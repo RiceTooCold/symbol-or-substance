@@ -1,13 +1,11 @@
 """Classify pre-blinded passages, one target per free Kilo API request."""
 
-import argparse
 import csv
 import hashlib
 import json
 import time
 from datetime import datetime, timezone
 from http.client import HTTPException
-from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -156,12 +154,23 @@ def passage_messages(row, rules, correction=None):
     return messages
 
 
-def classify_one(row, output_dir, rules, model, correction=None, *, api_key=None):
+# Keep historical command lines reproducible while allowing any gateway model to select a profile.
+GATEWAY_PROFILES = ("no-reasoning", "reasoning-stream")
+DEFAULT_GATEWAY_PROFILES = {"recursive/flint-v1.1:free": "reasoning-stream"}
+
+
+def resolve_gateway_profile(model, profile=None):
+    selected = profile or DEFAULT_GATEWAY_PROFILES.get(model, "no-reasoning")
+    if selected not in GATEWAY_PROFILES:
+        raise ValueError(f"Unknown gateway profile: {selected}")
+    return selected
+
+
+def classify_one(row, output_dir, rules, model, correction=None, *, api_key=None, gateway_profile=None):
     messages = passage_messages(row, rules, correction)
     payload = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 7000,
                "response_format": {"type": "json_object"}, "stream": False}
-    # Flint requires reasoning. Stream its long responses and keep only the final answer.
-    if model == "recursive/flint-v1.1:free":
+    if resolve_gateway_profile(model, gateway_profile) == "reasoning-stream":
         payload.update(stream=True, stream_options={"include_usage": True})
         if correction and "Incomplete API response: length" in correction:
             payload["max_tokens"] = 24576
@@ -178,7 +187,7 @@ def classify_one(row, output_dir, rules, model, correction=None, *, api_key=None
            "codebook_sha256": hashlib.sha256(rules.encode()).hexdigest(), "passages": 1}
     save_json(output_dir / "run.json", run)
     try:
-        timeout = 600 if model == "recursive/flint-v1.1:free" else 200
+        timeout = 600 if payload["stream"] else 200
         with urlopen(req, timeout=timeout) as resp:
             reply = read_stream(resp) if payload["stream"] else json.load(resp)
     except (HTTPError, URLError, TimeoutError, ConnectionError, HTTPException) as exc:
@@ -215,58 +224,14 @@ def request_totals(output_dir):
 
 
 def classify(input_path, output_dir, codebook, model):
-    if not model.endswith(":free"):
-        raise ValueError("Choose a Kilo model with a :free ID for this pilot")
-    rows = load_passages(input_path)
-    rules = codebook.read_text(encoding="utf-8")
-    output_dir.mkdir(parents=True, exist_ok=False)
-    labels, failures = [], {}
-    start = time.monotonic()
-    for index, row in enumerate(rows, 1):
-        correction = None
-        for attempt in range(1, 4):
-            destination = output_dir / f"passage-{index:03d}" / f"attempt-{attempt}"
-            try:
-                label = classify_one(row, destination, rules, model, correction)
-                labels.append(label)
-                print(f"{index}/{len(rows)} {row['passage_id']} validated", flush=True)
-                break
-            except (ValueError, KeyError, TypeError) as exc:
-                error = correction = str(exc)
-            except (HTTPError, URLError, TimeoutError) as exc:
-                error = str(exc)
-                if isinstance(exc, HTTPError) and exc.code not in {408, 429, 500, 502, 503, 504}:
-                    raise
-                if attempt < 3:
-                    wait = exc.headers.get("Retry-After", "") if isinstance(exc, HTTPError) else ""
-                    delay = float(wait) if wait.isdigit() else 10 * attempt
-                    time.sleep(delay)
-            save_json(destination / "error.json", {"error": error})
-            print(f"{index}/{len(rows)} attempt {attempt}: {error}", flush=True)
-        else:
-            failures[row["passage_id"]] = error
-    summary = {
-        "model": model, "input_sha256": hashlib.sha256(input_path.read_bytes()).hexdigest(),
-        "codebook_sha256": hashlib.sha256(rules.encode()).hexdigest(), "seconds": round(time.monotonic() - start, 2),
-        "requested": len(rows), "validated": len(labels), "failures": failures,
-        **request_totals(output_dir),
-    }
-    save_json(output_dir / "run.json", summary)
-    if failures:
-        raise ValueError(f"Incomplete run: see {output_dir} for individual results")
-    save_json(output_dir / "labels.json", labels)
-    write_review_csv(output_dir / "labels.csv", rows, labels)
+    """Compatibility entry point for callers that classify one passage at a time."""
+    from .pilot_batch import run
 
-
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("passages", type=Path, help="CSV with pre-blinded target, previous and following text")
-    parser.add_argument("output_dir", type=Path, help="New directory for this run")
-    parser.add_argument("--codebook", type=Path, default=Path("codebook/codebook.md"))
-    parser.add_argument("--model", default=MODEL)
-    args = parser.parse_args()
-    classify(args.passages, args.output_dir, args.codebook, args.model)
+    if not run(input_path, codebook, output_dir, model, 1):
+        raise ValueError(f"Incomplete run: see {output_dir} for pending passages")
 
 
 if __name__ == "__main__":
+    from .pilot_batch import main
+
     main()

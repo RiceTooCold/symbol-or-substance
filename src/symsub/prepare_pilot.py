@@ -25,9 +25,9 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
-def prepare(corpus, filings_root, rules_path, output):
+def prepare(corpus, filings_root, rules_path, output, *, firms_path=None, reproduce_page_repairs=False):
     issuers = json.loads(rules_path.read_text())
-    firms = read_csv(corpus / "pilot_firms.csv")
+    firms = read_csv(firms_path or corpus / "pilot_firms.csv")
     if set(issuers) != {r["cik"] for r in firms}:
         raise ValueError("Each pilot issuer requires reviewed name rules")
     filings = [
@@ -48,12 +48,6 @@ def prepare(corpus, filings_root, rules_path, output):
     work, metadata, edits = [], [], []
     for (cik, accession, document), group in sorted(by_document.items()):
         patterns = re.compile("|".join(issuers[cik]), re.I)
-        path = filings_root / cik / accession / (document + ".gz")
-        raw = gzip.decompress(path.read_bytes())
-        try:
-            html = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            html = raw.decode("windows-1252", errors="replace")
         original = [
             dict(
                 passage_id=r["passage_id"],
@@ -64,8 +58,16 @@ def prepare(corpus, filings_root, rules_path, output):
             )
             for r in group
         ]
-        prepared, changes = repair_rows(original, html)
-        edits.extend(changes)
+        prepared = original
+        if reproduce_page_repairs:
+            path = filings_root / cik / accession / (document + ".gz")
+            raw = gzip.decompress(path.read_bytes())
+            try:
+                html = raw.decode("utf-8")
+            except UnicodeDecodeError:
+                html = raw.decode("windows-1252", errors="replace")
+            prepared, changes = repair_rows(original, html)
+            edits.extend(changes)
         for r, p in zip(group, prepared, strict=True):
             meta = {key: r[key] for key in ("passage_id", "cik", "fy", "accession", "document", "section")}
             meta["source_target"] = p["target"]
@@ -96,6 +98,7 @@ def prepare(corpus, filings_root, rules_path, output):
             "firms": len(firms),
             "filings": len(filings),
             "passages": len(work),
+            "target_boundaries": "archived_pilot_repairs" if reproduce_page_repairs else "corpus",
             "repairs": edits,
             "source_sha256": hashlib.sha256((corpus / "passages.csv").read_bytes()).hexdigest(),
             "issuer_rules_sha256": hashlib.sha256(rules_path.read_bytes()).hexdigest(),
@@ -110,5 +113,9 @@ if __name__ == "__main__":
     cli.add_argument("output", type=Path)
     cli.add_argument("--corpus", type=Path, default=Path("data/corpus"))
     cli.add_argument("--filings-root", type=Path, default=Path("data/raw/edgar/filings"))
+    cli.add_argument("--firms", type=Path, help="CSV of selected CIKs (default: pilot_firms.csv in the corpus)")
+    cli.add_argument("--reproduce-page-repairs", action="store_true",
+                     help="Reproduce the original pilot's documented page joins")
     args = cli.parse_args()
-    prepare(args.corpus, args.filings_root, args.rules, args.output)
+    prepare(args.corpus, args.filings_root, args.rules, args.output, firms_path=args.firms,
+            reproduce_page_repairs=args.reproduce_page_repairs)

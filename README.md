@@ -57,3 +57,27 @@ tests/         uv run pytest
 - `symsub` 每塊先是一個 `.py` 檔，長到一個檔放不下再拆成資料夾。
 - notebook 可以在本地用來探索，但不進 `main`；結果要留就改寫成 `analysis/` 的 script。
 - 塊和塊之間靠 `data/` 裡的檔案銜接：讀上一塊的產出、寫自己的產出，這樣某一塊可以單獨重跑。
+
+## 段落分類試作（#10）
+
+資料組的段落表提供 `text`（目標）及 `prev_text`、`next_text`（前後文）。每次請求使用一個目標段落、同一版英文 codebook、章節和前後文。模型回傳的引文必須位於目標段落。產出保留逐段標籤、原文引文與位置、模型版本、重試紀錄，以及各公司年度的象徵與實質段落數。
+
+```sh
+PILOT=data/classification/pilot/12-firm-fy2022-25
+uv run python -m symsub.prepare_pilot "$PILOT/issuer_rules.json" "$PILOT/canonical-input" \
+  --firms data/corpus/pilot_firms.csv
+uv run python -m symsub.classify "$PILOT/canonical-input/passages.csv" "$PILOT/gemma-canonical" \
+  --ollama --model gemma4:12b --workers 1 --codebook codebook/codebook.md
+uv run python -m symsub.pilot_results "$PILOT/canonical-input" "$PILOT/gemma-canonical" \
+  "$PILOT/gemma-canonical-results" --firms data/corpus/pilot_firms.csv
+```
+
+同一批次中斷可使用原指令續跑。模型、輸入及 codebook 的指紋會在續跑前比對。使用 `--previous-inputs` 與 `--previous-run` 時，程式另比對每筆實際送出的文字、前後文和章節。保留舊批次的原始回覆目錄可追查沿用的標註。兩份完整結果可執行 `uv run python -m symsub.compare_pilots 第一份結果目錄 第二份結果目錄 比較目錄`，輸出逐段對照、分歧和 Cohen’s κ。
+
+### 輸入與評估
+
+- 輸入預設沿用資料組的段落邊界。已完成的 504 段試作曾接回 Snap FY2024 的 `0001564408-25-000019-00408`；重現該批輸入時加 `--reproduce-page-repairs` 並保留原批次的 `preparation.json`。更動段落表後應重新比對文字、引文與上下文。
+- 試作以各公司審過的正規表示式遮蔽申報公司，保留作為錨點的產品或交易對象名稱。部分名稱、縮寫與上下文仍可能讓讀者推知公司身分。擴充到全體樣本前須檢查簡稱、子公司和帶有公司名的產品怎麼處理。
+- 這 504 段用於試作及描述模型間分歧，其中 169 段曾用於修訂 codebook。建立人工評估集時，優先從非試作公司分層抽樣。如須從試作公司抽樣，先取得 codebook 組的校準段落 ID 並排除。兩人各自盲標，計算信度後裁決，以裁決結果衡量各模型準確度。
+- `passage_labels.csv` 的 `accepted_attempt`、`retry_count` 記錄原始標註用了幾次請求，包括沿用舊標註的段落。`retry_changed_messages`、`retry_changed_schema` 記錄最後一次與第一次送出的提示詞或輸出格式是否改變。精確設定與逐次錯誤見各批次的 `request.json`、`run.json` 和 `error.json`。失敗或尚未取得的段落保留待處理狀態。
+- 試作包含 Kilo 的免費 Nemotron（要求關閉推理、使用 JSON 物件）與本機 Ollama 的 Gemma 4 12B、Granite 4.2 8B（關閉推理、seed 42、JSON schema）。Flint 的預覽樣本使用串流推理，未填入其他模型的結果。Gateway 可選 `--gateway-profile no-reasoning` 或 `reasoning-stream`，有帳號時以 `--authenticated` 讀取 `KILO_API_KEY`。研究全量的模型、供應商與成本估計待組內定案。

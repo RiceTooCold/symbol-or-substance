@@ -35,6 +35,49 @@ def source_quote(target, quote, original, replacements):
     return lo, hi, original[lo:hi]
 
 
+def accepted_attempt(folder, row, label, info, references):
+    """Follow reused labels back to an actual model response, including pre-existing runs."""
+    visited = set()
+    while (folder / "reused.json").is_file():
+        seed = json.loads((folder / "reused.json").read_text())
+        if seed["label"] != label:
+            raise ValueError(f"Reference label mismatch for {row['passage_id']}")
+        prior = Path(seed["source"]).resolve()
+        if prior in visited:
+            raise ValueError(f"Cyclic reference for {row['passage_id']}")
+        visited.add(prior)
+        if prior not in references:
+            meta = json.loads((prior / "run.json").read_text())
+            if meta.get("failures") or any(meta.get(k) != info.get(k) for k in ("model", "codebook_sha256", "ollama_digest")):
+                raise ValueError(f"Incompatible reference run: {prior}")
+            records = json.loads((prior / "labels.json").read_text())
+            index = {r["passage_id"]: i for i, r in enumerate(records, 1)}
+            if len(index) != len(records):
+                raise ValueError(f"Duplicate passage in reference run: {prior}")
+            references[prior] = index
+        folder = prior / f"passage-{references[prior][row['passage_id']]:03d}"
+    paths = list(folder.glob("attempt-*/label.json"))
+    if len(paths) != 1:
+        raise ValueError(f"Expected one accepted response for {row['passage_id']}")
+    attempt = paths[0].parent
+    receipt = json.loads((attempt / "run.json").read_text())
+    if (receipt["returned_model"] != info["model"] or not receipt["response_id"]
+            or receipt.get("ollama_digest") != info.get("ollama_digest")
+            or receipt["codebook_sha256"] != info["codebook_sha256"]):
+        raise ValueError(f"Wrong source model or codebook for {row['passage_id']}")
+    if parse_labels((attempt / "response.txt").read_text(), [row])[0] != label:
+        raise ValueError(f"Output differs from raw response for {row['passage_id']}")
+    number = int(attempt.name.split("-")[1])
+    prior_request = json.loads((folder / "attempt-1" / "request.json").read_text())
+    request = json.loads((attempt / "request.json").read_text())
+    return {
+        "accepted_attempt": number,
+        "retry_count": number - 1,
+        "retry_changed_messages": request["messages"] != prior_request["messages"],
+        "retry_changed_schema": request.get("format") != prior_request.get("format"),
+    }
+
+
 def summarize(prepared, run, firms_path, out, partial=False):
     inputs = load_passages(prepared / "passages.csv")
     source = {r["passage_id"]: r for r in read_csv(prepared / "source_index.csv")}
@@ -56,32 +99,15 @@ def summarize(prepared, run, firms_path, out, partial=False):
     literal_count = 0
     original_unchanged = 0
     reused = 0
+    references = {}
     for index, row in enumerate(inputs, 1):
         ident = row["passage_id"]
         if ident not in by_id:
             continue
         label = by_id[ident]
         folder = run / f"passage-{index:03d}"
-        if (folder / "reused.json").exists():
-            seed = json.loads((folder / "reused.json").read_text())
-            if seed["label"] != label:
-                raise ValueError(f"Reference label mismatch for {ident}")
-            reused += 1
-        else:
-            records = list(folder.glob("attempt-*/label.json"))
-            if len(records) != 1:
-                raise ValueError(f"Expected one accepted response for {ident}")
-            attempt = records[0].parent
-            receipt = json.loads((attempt / "run.json").read_text())
-            if (
-                receipt["returned_model"] != info["model"]
-                or receipt.get("ollama_digest") != info.get("ollama_digest")
-                or not receipt["response_id"]
-                or receipt["codebook_sha256"] != info["codebook_sha256"]
-            ):
-                raise ValueError(f"Wrong source model or codebook for {ident}")
-            if parse_labels((attempt / "response.txt").read_text(), [row])[0] != label:
-                raise ValueError(f"Output differs from raw response for {ident}")
+        reused += (folder / "reused.json").is_file()
+        attempt_details = accepted_attempt(folder, row, label, info, references)
         m = source[ident]
         original = m["source_target"]
         spans = json.loads(m["target_replacements"])
@@ -111,6 +137,7 @@ def summarize(prepared, run, firms_path, out, partial=False):
                 "source_end": hi,
                 "source_target": original,
                 "reused": (folder / "reused.json").exists(),
+                **attempt_details,
             }
         )
     for f in sorted(filings, key=lambda x: (names[x["cik"]], x["fy"])):
@@ -155,6 +182,10 @@ def summarize(prepared, run, firms_path, out, partial=False):
             "reused": reused,
             "new": len(classified) - reused,
             "labels": Counter(r["substance"] or r["category"] for r in classified),
+            "retried_passages": sum(r["accepted_attempt"] > 1 for r in classified),
+            "attempt_histogram": Counter(r["accepted_attempt"] for r in classified),
+            "retry_changed_messages": sum(r["retry_changed_messages"] for r in classified),
+            "retry_changed_schema": sum(r["retry_changed_schema"] for r in classified),
             "needs_review": sum(r["needs_review"] for r in classified),
             "input_sha256": info["input_sha256"],
             "codebook_sha256": info["codebook_sha256"],

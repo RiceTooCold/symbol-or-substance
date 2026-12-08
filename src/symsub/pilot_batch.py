@@ -16,6 +16,8 @@ from urllib.error import HTTPError, URLError
 
 from .classify import (
     MODEL,
+    GATEWAY_PROFILES,
+    resolve_gateway_profile,
     classify_one,
     load_passages,
     request_totals,
@@ -38,14 +40,18 @@ def checked(label, row):
     return label
 
 
-def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=None, *, api_key=None, ollama=False):
+def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=None, *, api_key=None, ollama=False, gateway_profile=None):
     if workers < 1 or (not ollama and not model.endswith(":free")) or (ollama and api_key):
         raise ValueError("Use a local model or a free gateway model and at least one worker")
+    if ollama and gateway_profile:
+        raise ValueError("The gateway profile applies only to gateway runs")
     local_info = local_model_info(model) if ollama else {}
+    gateway_settings = {} if ollama else {"gateway_profile": resolve_gateway_profile(model, gateway_profile)}
     rows = load_passages(inputs)
     rules = book.read_text()
     settings = {
         **local_info,
+        **gateway_settings,
         "requested_model": model,
         "codebook_sha256": hashlib.sha256(rules.encode()).hexdigest(),
         "input_sha256": hashlib.sha256(inputs.read_bytes()).hexdigest(),
@@ -54,6 +60,8 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
     meta = out / "configuration.json"
     if meta.exists():
         existing = read_json(meta)
+        if not ollama:
+            existing.setdefault("gateway_profile", resolve_gateway_profile(model))
         if bool(existing.get("ollama_digest")) != ollama or any(existing.get(k) != v for k, v in settings.items()):
             raise ValueError("This run was created with different inputs, model or codebook")
     else:
@@ -65,6 +73,7 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
         prior = read_json(previous_run / "run.json")
         if (
             prior["model"] != model
+            or (not ollama and prior.get("gateway_profile", resolve_gateway_profile(model)) != gateway_settings["gateway_profile"])
             or prior.get("ollama_digest") != local_info.get("ollama_digest")
             or prior["codebook_sha256"] != settings["codebook_sha256"]
             or prior["input_sha256"] != hashlib.sha256(previous_inputs.read_bytes()).hexdigest()
@@ -117,7 +126,8 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
             try:
                 if ollama:
                     return "new", classify_local(row, folder, rules, model, correction, model_info=local_info)
-                return "new", classify_one(row, folder, rules, model, correction, api_key=api_key)
+                return "new", classify_one(row, folder, rules, model, correction,
+                                           api_key=api_key, **gateway_settings)
             except (HTTPError, URLError, TimeoutError, ConnectionError, HTTPException) as exc:
                 error = str(exc)
                 save_json(folder / "error.json", {"error": error})
@@ -189,7 +199,7 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
     return not missing
 
 
-if __name__ == "__main__":
+def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("inputs", type=Path)
     cli.add_argument("out", type=Path)
@@ -198,6 +208,7 @@ if __name__ == "__main__":
     cli.add_argument("--workers", type=int, default=4)
     cli.add_argument("--previous-inputs", type=Path)
     cli.add_argument("--previous-run", type=Path)
+    cli.add_argument("--gateway-profile", choices=GATEWAY_PROFILES, help="Gateway reasoning and response mode")
     provider = cli.add_mutually_exclusive_group()
     provider.add_argument("--authenticated", action="store_true", help="Use KILO_API_KEY with the selected free model")
     provider.add_argument("--ollama", action="store_true", help="Use the installed model at 127.0.0.1:11434")
@@ -217,5 +228,9 @@ if __name__ == "__main__":
         except BlockingIOError:
             cli.exit(1, "This output directory already has an active classification run.\n")
         success = run(a.inputs, a.codebook, a.out, a.model, a.workers, a.previous_inputs, a.previous_run,
-                      api_key=api_key, ollama=a.ollama)
+                      api_key=api_key, ollama=a.ollama, gateway_profile=a.gateway_profile)
     raise SystemExit(0 if success else 1)
+
+
+if __name__ == "__main__":
+    main()

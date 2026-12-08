@@ -55,7 +55,7 @@ def test_batch_resumes_without_resending_cached_or_reused_passages(tmp_path, mon
     (old_run / "labels.json").write_text(json.dumps([annotation(i) for i in ("a", "b")]))
     sent = []
 
-    def model(row, folder, rules, name, correction, *, api_key=None):
+    def model(row, folder, rules, name, correction, *, api_key=None, gateway_profile=None):
         sent.append(row["passage_id"])
         folder.mkdir()
         label = annotation(row["passage_id"])
@@ -68,3 +68,55 @@ def test_batch_resumes_without_resending_cached_or_reused_passages(tmp_path, mon
     assert pilot_batch.run(source, book, out, "test:free", 1)
     assert sent == ["b"]
     assert json.loads((out / "run.json").read_text())["states"] == {"reused": 1, "cached": 1}
+
+
+def test_reused_quote_retains_original_attempt_and_prompt_change(tmp_path):
+    from symsub.pilot_results import accepted_attempt
+
+    prior = tmp_path / "prior"
+    current = tmp_path / "passage-007"
+    current.mkdir()
+    rejected = prior / "passage-001" / "attempt-1"
+    accepted = prior / "passage-001" / "attempt-2"
+    rejected.mkdir(parents=True)
+    accepted.mkdir()
+    info = {"model": "m", "codebook_sha256": "codebook", "failures": {}}
+    row = {"passage_id": "document-007", "target": "AI regulation"}
+    fields = dict(category="external_ai", substance=None, anchor_types=[], content_type=None,
+                  status=None, evidence="AI regulation", needs_review=False, review_note=None)
+    label = {"passage_id": row["passage_id"], **fields}
+    files = {
+        prior / "run.json": info,
+        prior / "labels.json": [label],
+        current / "reused.json": {"source": str(prior), "label": label},
+        accepted / "label.json": label,
+        accepted / "response.txt": {"labels": [{"id": "P1", **fields}]},
+        accepted / "run.json": {"returned_model": "m", "response_id": "ok", "codebook_sha256": "codebook"},
+        rejected / "request.json": {"messages": ["first"], "format": {"type": "object"}},
+        accepted / "request.json": {"messages": ["corrected"], "format": {"anyOf": []}},
+    }
+    for file, value in files.items():
+        file.write_text(json.dumps(value))
+    assert accepted_attempt(current, row, label, info, {}) == {
+        "accepted_attempt": 2, "retry_count": 1, "retry_changed_messages": True, "retry_changed_schema": True,
+    }
+
+
+def test_preparation_uses_corpus_boundaries_without_source_html(tmp_path):
+    from symsub.prepare_pilot import prepare, read_csv, write_csv
+
+    corpus = tmp_path / "corpus"
+    corpus.mkdir()
+    c = {"cik": "1", "fy": "2024", "accession": "annual"}
+    write_csv(corpus / "passage_filings.csv", [{**c, "status": "ok", "n_ai_units": "1"}])
+    write_csv(corpus / "passages.csv", [{**c, "document": "a.htm", "section": "other", "passage_id": "annual-1",
+              "text": "9% and ACME uses AI.", "prev_text": "Growth of", "next_text": ""}])
+    firms = tmp_path / "firms.csv"
+    write_csv(firms, [{"cik": "1", "name": "ACME"}])
+    rules = tmp_path / "mask.json"
+    rules.write_text(json.dumps({"1": ["ACME"]}))
+    output = tmp_path / "out"
+    prepare(corpus, tmp_path / "absent-raw-filings", rules, output, firms_path=firms)
+    row, = read_csv(output / "passages.csv")
+    assert row["target"] == "9% and the Company uses AI." and row["previous"] == "Growth of"
+    assert json.loads((output / "preparation.json").read_text())["target_boundaries"] == "corpus"
