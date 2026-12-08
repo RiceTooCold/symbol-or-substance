@@ -99,13 +99,21 @@ def quote_retry_hint(folder, target):
 
 def classify_local(row, folder, rules, model, correction=None, *, model_info):
     folder.mkdir(parents=True, exist_ok=False)
-    category_error = bool(correction and ("own_ai attributes" in correction or "non-own AI" in correction))
-    governance_error = bool(correction and "Governance requires status not_stated" in correction)
+    errors = correction or ""
+    if correction:
+        # A new validation error should not turn off a constraint needed on an earlier attempt.
+        errors += " " + " ".join(json.loads(path.read_text())["error"]
+                                 for path in folder.parent.glob("attempt-*/error.json"))
+    category_error = "own_ai attributes" in errors or "non-own AI" in errors
+    governance_error = "Governance requires status not_stated" in errors
     if category_error:
         correction += (" Choose the category independently. For every own_ai entry, including symbolic entries,"
                        " choose one content_type and one status from the codebook. Use not_stated when the"
                        " stage is unspecified. Both fields are null for external_ai and not_ai.")
     evidence_pattern = None
+    if "verbatim substring of TARGET" in errors and correction:
+        if "verbatim substring of TARGET" not in correction:
+            correction += " Evidence must be a verbatim substring of TARGET."
     if correction and "verbatim substring of TARGET" in correction and folder.name.startswith("attempt-"):
         spelling, evidence_pattern = quote_retry_hint(folder, row["target"])
         if spelling:

@@ -156,3 +156,22 @@ def test_verbatim_retry_offers_substring_without_filling_in_an_answer(tmp_path):
     (attempt / "response.txt").write_text(json.dumps({"labels": [{"evidence": quote}]}))
     hint, pattern = quote_retry_hint(tmp_path / "attempt-2", "We also rely on third parties for AI functions.")
     assert hint == "rely on third parties for AI functions." and pattern is None
+
+
+def test_quote_retry_retains_prior_category_constraint(tmp_path, monkeypatch):
+    import io
+    from symsub.ollama_pilot import classify_local
+    previous = tmp_path / "attempt-1"
+    previous.mkdir()
+    (previous / "error.json").write_text(json.dumps({"error": "Invalid own_ai attributes"}))
+    row = dict(passage_id="annual-7", section="risk_factors", target="AI legislation changes.", previous="", following="")
+    def reply(req, timeout):
+        payload = json.loads(req.data)
+        assert "anyOf" in payload["format"]["properties"]["labels"]["items"]
+        assert json.loads(payload["messages"][-1]["content"])["TARGET"] == row["target"]
+        return io.BytesIO(json.dumps({"model": "local:8b", "created_at": "test", "done": True, "done_reason": "stop",
+            "prompt_eval_count": 100, "eval_count": 30, "message": {"content": json.dumps({"labels": [external_label("P1")]})}}).encode())
+    monkeypatch.setattr("symsub.ollama_pilot.urlopen", reply)
+    result = classify_local(row, tmp_path / "attempt-3", "Same rules", "local:8b",
+                            "Evidence is not a nonempty verbatim substring of TARGET", model_info={})
+    assert result["category"] == "external_ai"
