@@ -146,3 +146,13 @@ def test_typographic_retry_still_allows_every_original_excerpt(tmp_path):
     assert all(re.fullmatch(pattern, target[i:j]) for i in range(len(target)) for j in range(i+1, len(target)+1))
     # An ASCII hyphen elsewhere in TARGET must remain possible.
     assert quote_retry_hint(tmp_path / "attempt-2", target + " Test-case.") == (hint, None)
+
+
+def test_verbatim_retry_offers_substring_without_filling_in_an_answer(tmp_path):
+    from symsub.ollama_pilot import quote_retry_hint
+    attempt = tmp_path / "attempt-1"
+    attempt.mkdir()
+    quote = "we rely on third parties for AI functions."
+    (attempt / "response.txt").write_text(json.dumps({"labels": [{"evidence": quote}]}))
+    hint, pattern = quote_retry_hint(tmp_path / "attempt-2", "We also rely on third parties for AI functions.")
+    assert hint == "rely on third parties for AI functions." and pattern is None

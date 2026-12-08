@@ -5,6 +5,7 @@ import json
 import re
 import time
 from datetime import datetime, timezone
+from difflib import SequenceMatcher
 from urllib.request import Request, urlopen
 
 from .classify import ANCHORS, CONTENT, STATUS, parse_labels, passage_messages, save_json
@@ -77,7 +78,16 @@ def quote_retry_hint(folder, target):
         return None, None
     position = target.translate(QUOTE_PUNCTUATION).find(quote.translate(QUOTE_PUNCTUATION))
     if position < 0:
-        return None, None
+        # Give the model the overlapping literal words from its own rejected quotation.
+        # Never patch the response or use another model's proposed label or evidence.
+        matched = SequenceMatcher(None, quote, target, autojunk=False).find_longest_match()
+        start, end = matched.b, matched.b + matched.size
+        while start < end and start and target[start - 1].isalnum() and target[start].isalnum():
+            start += 1
+        while end > start and end < len(target) and target[end].isalnum() and target[end - 1].isalnum():
+            end -= 1
+        excerpt = target[start:end].strip()
+        return (excerpt, None) if len(excerpt.split()) >= 3 else (None, None)
     exact = target[position:position + len(quote)]
     if exact == quote:
         return None, None
@@ -99,7 +109,7 @@ def classify_local(row, folder, rules, model, correction=None, *, model_info):
     if correction and "verbatim substring of TARGET" in correction and folder.name.startswith("attempt-"):
         spelling, evidence_pattern = quote_retry_hint(folder, row["target"])
         if spelling:
-            correction += (" A previous quotation differed in typography. Its spelling in TARGET is "
+            correction += (" Exact text in TARGET corresponding to part or all of your previous quotation is "
                            + json.dumps(spelling, ensure_ascii=False)
                            + ". Choose your label and supporting excerpt independently.")
     payload = {"model": model, "messages": passage_messages(row, rules, correction), "stream": False,
