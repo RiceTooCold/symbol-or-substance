@@ -1,0 +1,133 @@
+import json
+
+import pytest
+
+from symsub.classify import parse_labels
+
+
+def external_label(id):
+    return {"id": id, "category": "external_ai", "substance": None, "anchor_types": [],
+            "content_type": None, "status": None, "evidence": "AI legislation",
+            "needs_review": False, "review_note": None}
+
+
+def test_labels_link_back_to_target_even_when_model_reorders():
+    rows = [{"passage_id": i, "target": "AI legislation changes."} for i in ("first", "second")]
+    result = parse_labels(json.dumps({"labels": [external_label("P2"), external_label("P1")]}), rows)
+    assert [r["passage_id"] for r in result] == ["first", "second"]
+    with pytest.raises(ValueError, match="ID"):
+        parse_labels(json.dumps({"labels": [external_label("P1")] * 2}), rows)
+
+
+def test_rejects_evidence_borrowed_from_context():
+    row = {"passage_id": "first", "target": "Competitors use AI.", "previous": "AI legislation changes."}
+    with pytest.raises(ValueError, match="Evidence"):
+        parse_labels(json.dumps({"labels": [external_label("P1")]}), [row])
+
+
+def test_classification_sends_one_blind_request_per_passage(tmp_path, monkeypatch):
+    import csv
+    import io
+
+    from symsub import classify
+
+    inputs = tmp_path / "passages.csv"
+    with inputs.open("w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["passage_id", "section", "target", "previous", "following"])
+        for i in (1, 2):
+            writer.writerow([f"secret-id-{i}", "other", f"AI legislation {i}", "before", "after"])
+    book = tmp_path / "book.md"
+    book.write_text("Test codebook")
+    seen = []
+
+    def fake_urlopen(request, timeout):
+        messages = json.loads(request.data)["messages"]
+        assert "secret-id" not in str(messages)
+        record = json.loads(messages[1]["content"])
+        assert record["id"] == "P1" and record["CONTEXT"] == {"before": "before", "after": "after"}
+        seen.append(record["TARGET"])
+        message = {"content": json.dumps({"labels": [external_label("P1")]})}
+        reply = {"choices": [{"message": message, "finish_reason": "stop"}],
+                 "usage": {"total_tokens": 25, "cost": 0}}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(classify, "urlopen", fake_urlopen)
+    out = tmp_path / "run"
+    classify.classify(inputs, out, book, "model:free")
+    assert seen == ["AI legislation 1", "AI legislation 2"]
+    labels = json.loads((out / "labels.json").read_text())
+    assert [r["passage_id"] for r in labels] == ["secret-id-1", "secret-id-2"]
+    summary = json.loads((out / "run.json").read_text())
+    assert summary["attempts"] == 2 and summary["reported_usage"]["total_tokens"] == 50
+
+
+def test_quote_retry_keeps_context_and_puts_only_target_in_final_message(tmp_path, monkeypatch):
+    import io
+
+    from symsub import classify
+
+    row = {"passage_id": "local-id", "section": "other", "previous": "Prior sentence.",
+           "target": "AI legislation changes.", "following": "Next sentence."}
+
+    def fake_urlopen(request, timeout):
+        messages = json.loads(request.data)["messages"]
+        assert json.loads(messages[1]["content"]) == {"CONTEXT": {"before": row["previous"], "after": row["following"]}}
+        assert json.loads(messages[2]["content"]) == {"id": "P1", "SECTION": row["section"], "TARGET": row["target"]}
+        reply = {"choices": [{"message": {"content": json.dumps({"labels": [external_label("P1")]})},
+                              "finish_reason": "stop"}]}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(classify, "urlopen", fake_urlopen)
+    result = classify.classify_one(row, tmp_path / "attempt", "Same codebook", "model:free",
+                                   "Evidence is not a nonempty verbatim substring of TARGET")
+    assert result["evidence"] in row["target"]
+
+
+def test_stream_requires_final_usage_and_joins_only_answer_text():
+    import io
+
+    from symsub.classify import read_stream
+
+    events = [
+        {"id": "example", "model": "m", "choices": [{"delta": {"reasoning": "ignored"}}]},
+        {"choices": [{"delta": {"content": "ab"}}]},
+        {"choices": [{"delta": {"content": "c"}, "finish_reason": "stop"}]},
+        {"usage": {"cost": 0, "total_tokens": 5}, "choices": []},
+    ]
+    body = b"".join(b"data: " + json.dumps(event).encode() + b"\n\n" for event in events)
+    reply = read_stream(io.BytesIO(body + b"data: [DONE]\n"))
+    assert reply["choices"] == [{"finish_reason": "stop", "message": {"content": "abc"}}]
+    assert (reply["id"], reply["model"], reply["usage"]["cost"]) == ("example", "m", 0)
+    with pytest.raises(ConnectionError):
+        read_stream(io.BytesIO(b"data: [DONE]\n"))
+
+
+def test_ollama_uses_the_same_blind_prompt_and_saves_its_native_receipt(tmp_path, monkeypatch):
+    import io
+    from symsub import ollama_pilot
+    from symsub.classify import passage_messages
+
+    row = {"passage_id": "private-id", "section": "other", "previous": "before",
+           "target": "AI legislation affects competitors.", "following": "after"}
+    def reply(req, timeout):
+        assert req.full_url == "http://127.0.0.1:11434/api/chat"
+        assert "Authorization" not in req.headers
+        payload = json.loads(req.data)
+        assert payload["messages"] == passage_messages(row, "English codebook")
+        assert "private-id" not in str(payload)
+        assert payload["options"]["num_ctx"] >= 10000
+        return io.BytesIO(json.dumps({
+            "model": "local:8b", "created_at": "receipt-time", "done": True, "done_reason": "stop",
+            "prompt_eval_count": 160, "eval_count": 40,
+            "message": {"content": json.dumps({"labels": [external_label("P1")]})},
+        }).encode())
+
+    monkeypatch.setattr(ollama_pilot, "urlopen", reply)
+    attempt = tmp_path / "attempt"
+    annotation = ollama_pilot.classify_local(row, attempt, "English codebook", "local:8b",
+                                             model_info={"ollama_digest": "pinned"})
+    receipt = json.loads((attempt / "run.json").read_text())
+    assert annotation["passage_id"] == "private-id"
+    assert receipt["response_id"] == "receipt-time" and receipt["ollama_digest"] == "pinned"
+    assert receipt["usage"]["total_tokens"] == 200 and receipt["usage"]["cost"] == 0
