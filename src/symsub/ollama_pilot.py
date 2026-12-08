@@ -24,7 +24,7 @@ def local_model_info(model):
     return {"ollama_digest": found["digest"], "ollama_version": version}
 
 
-def label_schema(*, enforce_category_fields=False, enforce_governance_status=False, evidence_pattern=None):
+def label_schema(*, enforce_category_fields=False, enforce_governance_status=False, evidence_pattern=None, evidence_choices=None):
     def nullable_enum(values):
         return {"enum": [*sorted(values), None]}
 
@@ -39,6 +39,8 @@ def label_schema(*, enforce_category_fields=False, enforce_governance_status=Fal
         "needs_review": {"type": "boolean"},
         "review_note": {"type": ["string", "null"]},
     }
+    if evidence_choices:
+        fields["evidence"]["enum"] = evidence_choices
     if evidence_pattern:
         fields["evidence"]["pattern"] = evidence_pattern
     label = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
@@ -97,6 +99,24 @@ def quote_retry_hint(folder, target):
     return exact, pattern
 
 
+def literal_evidence_choices(folder, target):
+    """Offer literal spans throughout TARGET after repeated quote-validation failures."""
+    words = list(re.finditer(r"\S+", target))
+    choices = {target}
+    for start, word in enumerate(words):
+        for end in words[start:start + 4]:
+            choices.add(target[word.start():end.end()])
+    choices.update(s.strip() for s in re.split(r"(?<=[.!?;])\s+|\n+", target) if s.strip())
+    for path in folder.parent.glob("attempt-*/response.txt"):
+        try:
+            proposed = json.loads(path.read_text())["labels"][0]["evidence"]
+        except (ValueError, TypeError, KeyError, IndexError):
+            continue
+        if isinstance(proposed, str) and proposed.strip() and proposed in target:
+            choices.add(proposed)
+    return sorted(choices)
+
+
 def classify_local(row, folder, rules, model, correction=None, *, model_info):
     folder.mkdir(parents=True, exist_ok=False)
     errors = correction or ""
@@ -120,9 +140,13 @@ def classify_local(row, folder, rules, model, correction=None, *, model_info):
             correction += (" Exact text in TARGET corresponding to part or all of your previous quotation is "
                            + json.dumps(spelling, ensure_ascii=False)
                            + ". Choose your label and supporting excerpt independently.")
+    choices = None
+    if correction and errors.count("verbatim substring of TARGET") >= 6:
+        choices = literal_evidence_choices(folder, row["target"])
+        correction += " Select an exact excerpt from TARGET. Decide all substantive fields independently."
     payload = {"model": model, "messages": passage_messages(row, rules, correction), "stream": False,
                "format": label_schema(enforce_category_fields=category_error, enforce_governance_status=governance_error,
-                                      evidence_pattern=evidence_pattern),
+                                      evidence_pattern=evidence_pattern, evidence_choices=choices),
                "think": False,
                "options": {"temperature": 0, "seed": 42, "num_ctx": 16384, "num_predict": 2048}}
     save_json(folder / "request.json", payload)

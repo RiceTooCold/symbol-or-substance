@@ -175,3 +175,15 @@ def test_quote_retry_retains_prior_category_constraint(tmp_path, monkeypatch):
     result = classify_local(row, tmp_path / "attempt-3", "Same rules", "local:8b",
                             "Evidence is not a nonempty verbatim substring of TARGET", model_info={})
     assert result["category"] == "external_ai"
+
+
+def test_literal_choices_ground_quotes_and_keep_prior_exact_long_excerpts(tmp_path):
+    from symsub.ollama_pilot import literal_evidence_choices
+    previous = tmp_path / "attempt-1"
+    previous.mkdir()
+    quote = "uses AI to rank incoming claims"
+    target = "ACME uses AI to rank incoming claims daily. A committee reviews errors."
+    (previous / "response.txt").write_text(json.dumps({"labels": [{"evidence": quote}]}))
+    choices = literal_evidence_choices(tmp_path / "attempt-7", target)
+    assert all(s in target for s in choices)
+    assert {quote, "rank incoming claims", "A committee reviews errors.", target} <= set(choices)
