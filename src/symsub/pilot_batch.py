@@ -17,6 +17,7 @@ from urllib.error import HTTPError, URLError
 from .classify import (
     MODEL,
     GATEWAY_PROFILES,
+    LABEL_SCHEMAS,
     resolve_gateway_profile,
     classify_one,
     load_passages,
@@ -32,15 +33,26 @@ def read_json(path):
     return json.loads(path.read_text())
 
 
-def checked(label, row):
+def checked(label, row, schema):
     record = dict(label)
     if record.pop("passage_id") != row["passage_id"]:
         raise ValueError("Unexpected result ID")
-    validate({**record, "id": "P1"}, row["target"])
+    validate({**record, "id": "P1"}, row["target"], schema)
     return label
 
 
-def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=None, *, api_key=None, ollama=False, gateway_profile=None):
+def read_ids(path):
+    """Read passage IDs, one per line; blank lines are ignored."""
+    ids = [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+    if not ids or len(set(ids)) != len(ids):
+        raise ValueError(f"Expected distinct passage IDs, one per line, in {path}")
+    return ids
+
+
+def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=None, *, api_key=None, ollama=False,
+        gateway_profile=None, schema="checklist", ids=None):
+    if schema not in LABEL_SCHEMAS:
+        raise ValueError(f"Unknown label schema: {schema}")
     if workers < 1 or (not ollama and not model.endswith(":free")) or (ollama and api_key):
         raise ValueError("Use a local model or a free gateway model and at least one worker")
     if ollama and gateway_profile:
@@ -48,13 +60,24 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
     local_info = local_model_info(model) if ollama else {}
     gateway_settings = {} if ollama else {"gateway_profile": resolve_gateway_profile(model, gateway_profile)}
     rows = load_passages(inputs)
+    selection = {}
+    if ids is not None:
+        wanted = set(ids)
+        unknown = wanted - {r["passage_id"] for r in rows}
+        if unknown:
+            raise ValueError(f"{len(unknown)} listed IDs are not in the input, e.g. {sorted(unknown)[0]}")
+        rows = [r for r in rows if r["passage_id"] in wanted]
+        selection = {"selected_ids_sha256": hashlib.sha256("\n".join(sorted(wanted)).encode()).hexdigest(),
+                     "selected_passages": len(rows)}
     rules = book.read_text()
     settings = {
         **local_info,
         **gateway_settings,
         "requested_model": model,
+        "label_schema": schema,
         "codebook_sha256": hashlib.sha256(rules.encode()).hexdigest(),
         "input_sha256": hashlib.sha256(inputs.read_bytes()).hexdigest(),
+        **selection,
     }
     out.mkdir(parents=True, exist_ok=True)
     meta = out / "configuration.json"
@@ -62,6 +85,7 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
         existing = read_json(meta)
         if not ollama:
             existing.setdefault("gateway_profile", resolve_gateway_profile(model))
+        existing.setdefault("label_schema", "legacy")  # runs from before the schema option
         if bool(existing.get("ollama_digest")) != ollama or any(existing.get(k) != v for k, v in settings.items()):
             raise ValueError("This run was created with different inputs, model or codebook")
     else:
@@ -75,6 +99,7 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
             prior["model"] != model
             or (not ollama and prior.get("gateway_profile", resolve_gateway_profile(model)) != gateway_settings["gateway_profile"])
             or prior.get("ollama_digest") != local_info.get("ollama_digest")
+            or prior.get("label_schema", "legacy") != schema
             or prior["codebook_sha256"] != settings["codebook_sha256"]
             or prior["input_sha256"] != hashlib.sha256(previous_inputs.read_bytes()).hexdigest()
         ):
@@ -94,14 +119,14 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
         dest.mkdir(exist_ok=True)
         saved = dest / "reused.json"
         if saved.exists():
-            return "reused", checked(read_json(saved)["label"], row)
+            return "reused", checked(read_json(saved)["label"], row, schema)
         valid = list(dest.glob("attempt-*/label.json"))
         if len(valid) > 1:
             raise ValueError(f"Multiple accepted responses for {ident}")
         if valid:
-            return "cached", checked(read_json(valid[0]), row)
+            return "cached", checked(read_json(valid[0]), row, schema)
         if ident in reuse and row == reuse[ident][0]:
-            label = checked(reuse[ident][1], row)
+            label = checked(reuse[ident][1], row, schema)
             save_json(saved, {"source": str(previous_run), "label": label})
             return "reused", label
         if stop.is_set():
@@ -125,9 +150,10 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
             folder = dest / f"attempt-{count+step+1}"
             try:
                 if ollama:
-                    return "new", classify_local(row, folder, rules, model, correction, model_info=local_info)
+                    return "new", classify_local(row, folder, rules, model, correction, model_info=local_info,
+                                                 schema=schema)
                 return "new", classify_one(row, folder, rules, model, correction,
-                                           api_key=api_key, **gateway_settings)
+                                           api_key=api_key, schema=schema, **gateway_settings)
             except (HTTPError, URLError, TimeoutError, ConnectionError, HTTPException) as exc:
                 error = str(exc)
                 save_json(folder / "error.json", {"error": error})
@@ -209,6 +235,9 @@ def main():
     cli.add_argument("--previous-inputs", type=Path)
     cli.add_argument("--previous-run", type=Path)
     cli.add_argument("--gateway-profile", choices=GATEWAY_PROFILES, help="Gateway reasoning and response mode")
+    cli.add_argument("--label-schema", choices=LABEL_SCHEMAS, default="checklist",
+                     help="checklist: quote each anchor (current codebook); legacy: reproduce earlier runs")
+    cli.add_argument("--ids", type=Path, help="Classify only the passage IDs listed in this file, one per line")
     provider = cli.add_mutually_exclusive_group()
     provider.add_argument("--authenticated", action="store_true", help="Use KILO_API_KEY with the selected free model")
     provider.add_argument("--ollama", action="store_true", help="Use the installed model at 127.0.0.1:11434")
@@ -228,7 +257,8 @@ def main():
         except BlockingIOError:
             cli.exit(1, "This output directory already has an active classification run.\n")
         success = run(a.inputs, a.codebook, a.out, a.model, a.workers, a.previous_inputs, a.previous_run,
-                      api_key=api_key, ollama=a.ollama, gateway_profile=a.gateway_profile)
+                      api_key=api_key, ollama=a.ollama, gateway_profile=a.gateway_profile,
+                      schema=a.label_schema, ids=read_ids(a.ids) if a.ids else None)
     raise SystemExit(0 if success else 1)
 
 

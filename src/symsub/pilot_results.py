@@ -132,6 +132,7 @@ def summarize(prepared, run, firms_path, out, partial=False):
                 "section": m["section"],
                 **label,
                 "anchor_types": json.dumps(label["anchor_types"]),
+                **({"anchors": json.dumps(label["anchors"], ensure_ascii=False)} if "anchors" in label else {}),
                 "source_evidence": evidence,
                 "source_start": lo,
                 "source_end": hi,

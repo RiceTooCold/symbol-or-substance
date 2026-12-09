@@ -23,6 +23,41 @@ CONTENT = {"product", "internal_process", "governance", "risk", "investment_stra
 STATUS = {"in_use", "pilot", "plan", "not_stated"}
 FIELDS = {"category", "substance", "anchor_types", "content_type", "status", "evidence", "needs_review", "review_note"}
 
+# "checklist" follows the current codebook: the model quotes each anchor (or gives null) and the program
+# derives anchor_types and substance. "legacy" reproduces earlier runs where the model chose both directly.
+LABEL_SCHEMAS = ("checklist", "legacy")
+ANCHOR_KEYS = ["named_system", "specified_task", "number", "governance_body", "policy", "named_counterparty"]
+CHECKLIST_FIELDS = {"category", "anchors", "content_type", "status", "evidence", "needs_review", "review_note"}
+DERIVED = {"substance", "anchor_types"}
+CHECKLIST_INSTRUCTIONS = INSTRUCTIONS.replace(
+    "all eight codebook output fields",
+    "these fields: id, category, anchors, content_type, status, evidence, needs_review, review_note. "
+    "anchors is an object with exactly the six keys named_system, specified_task, number, governance_body, "
+    "policy, named_counterparty; each value is an exact quotation from TARGET or null",
+)
+assert set(ANCHOR_KEYS) == ANCHORS and CHECKLIST_INSTRUCTIONS != INSTRUCTIONS
+
+
+def instructions(schema):
+    if schema not in LABEL_SCHEMAS:
+        raise ValueError(f"Unknown label schema: {schema}")
+    return CHECKLIST_INSTRUCTIONS if schema == "checklist" else INSTRUCTIONS
+
+
+def schema_of(label):
+    return "checklist" if "anchors" in label else "legacy"
+
+
+def derive(label):
+    """Derive anchor_types and substance from the quoted anchors; the model never sets them."""
+    types = [k for k in ANCHOR_KEYS if label["anchors"][k] is not None]
+    own = label["category"] == "own_ai"
+    return {"anchor_types": types, "substance": ("substantive" if types else "symbolic") if own else None}
+
+
+def verbatim(text, target):
+    return isinstance(text, str) and bool(text.strip()) and " ".join(text.split()) in " ".join(target.split())
+
 
 def save_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -44,7 +79,10 @@ def load_passages(path):
     return rows
 
 
-def validate(label, target):
+def validate(label, target, schema=None):
+    """Check one label. Without a schema, accept whichever schema the label uses (for rereading old runs)."""
+    if (schema or schema_of(label)) == "checklist":
+        return validate_checklist(label, target)
     if set(label) != FIELDS | {"id"}:
         raise ValueError("Missing or unexpected label fields")
     category, substance = label["category"], label["substance"]
@@ -65,6 +103,10 @@ def validate(label, target):
     evidence = label["evidence"]
     if not isinstance(evidence, str) or not evidence.strip() or " ".join(evidence.split()) not in " ".join(target.split()):
         raise ValueError("Evidence is not a nonempty verbatim substring of TARGET")
+    validate_review(label)
+
+
+def validate_review(label):
     flag, note = label["needs_review"], label["review_note"]
     if not isinstance(flag, bool):
         raise ValueError("Invalid review flag")
@@ -75,7 +117,34 @@ def validate(label, target):
         raise ValueError("An unflagged passage requires a null note")
 
 
-def parse_labels(content, rows):
+def validate_checklist(label, target):
+    keys = set(label) - {"id"}
+    if not CHECKLIST_FIELDS <= keys <= CHECKLIST_FIELDS | DERIVED:
+        raise ValueError("Missing or unexpected label fields")
+    anchors = label["anchors"]
+    if not isinstance(anchors, dict) or set(anchors) != ANCHORS:
+        raise ValueError("anchors must be an object with exactly the six anchor types as keys")
+    category = label["category"]
+    if category == "own_ai":
+        if label["content_type"] not in CONTENT or label["status"] not in STATUS:
+            raise ValueError("Invalid own_ai attributes")
+        if label["content_type"] == "governance" and label["status"] != "not_stated":
+            raise ValueError("Governance requires status not_stated")
+    elif category not in {"external_ai", "not_ai"} or any(label[k] is not None for k in ("content_type", "status")):
+        raise ValueError("Invalid category or non-null attributes for non-own AI")
+    elif any(v is not None for v in anchors.values()):
+        raise ValueError("Invalid category or non-null attributes for non-own AI: every anchor must be null")
+    for key, quote in anchors.items():
+        if quote is not None and not verbatim(quote, target):
+            raise ValueError(f"Anchor {key} is not a nonempty verbatim substring of TARGET")
+    if not verbatim(label["evidence"], target):
+        raise ValueError("Evidence is not a nonempty verbatim substring of TARGET")
+    validate_review(label)
+    if DERIVED & keys and {k: label[k] for k in DERIVED} != derive(label):
+        raise ValueError("Derived anchor_types or substance disagree with anchors")
+
+
+def parse_labels(content, rows, schema=None):
     # Some providers add Markdown fences even when instructed to return plain JSON.
     text = content.strip()
     if text.startswith("```json\n") and text.endswith("\n```"):
@@ -89,23 +158,30 @@ def parse_labels(content, rows):
     result = []
     for i, row in enumerate(rows, 1):
         label = indexed[f"P{i}"]
+        kind = schema or schema_of(label)
+        if kind == "checklist":
+            label = {k: v for k, v in label.items() if k not in DERIVED}
         try:
-            validate(label, row["target"])
+            validate(label, row["target"], kind)
         except ValueError as exc:
             raise ValueError(f"P{i}: {exc}") from exc
-        result.append({"passage_id": row["passage_id"], **{k: v for k, v in label.items() if k != "id"}})
+        derived = derive(label) if kind == "checklist" else {}
+        result.append({"passage_id": row["passage_id"], **{k: v for k, v in label.items() if k != "id"}, **derived})
     return result
 
 
 def write_review_csv(path, rows, labels):
-    columns = ("passage_id", "section", "target", "category", "substance", "anchor_types",
-               "content_type", "status", "evidence", "needs_review", "review_note")
+    columns = ["passage_id", "section", "target", "category", "substance", "anchor_types",
+               "content_type", "status", "evidence", "needs_review", "review_note"]
+    if any("anchors" in label for label in labels):
+        columns.append("anchors_json")
     with path.open("x", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=columns)
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
         writer.writeheader()
         for row, label in zip(rows, labels, strict=True):
+            extra = {"anchors_json": json.dumps(label["anchors"], ensure_ascii=False)} if "anchors" in label else {}
             writer.writerow({**label, "section": row["section"], "target": row["target"],
-                             "anchor_types": json.dumps(label["anchor_types"])})
+                             "anchor_types": json.dumps(label["anchor_types"]), **extra})
 
 
 def read_stream(response):
@@ -133,10 +209,10 @@ def read_stream(response):
     return {**receipt, "choices": [{"finish_reason": finish, "message": {"content": "".join(text)}}]}
 
 
-def passage_messages(row, rules, correction=None):
+def passage_messages(row, rules, correction=None, schema="checklist"):
     record = {"id": "P1", "SECTION": row["section"], "TARGET": row["target"],
               "CONTEXT": {"before": row["previous"], "after": row["following"]}}
-    messages = [{"role": "system", "content": INSTRUCTIONS + "\n" + rules},
+    messages = [{"role": "system", "content": instructions(schema) + "\n" + rules},
                 {"role": "user", "content": json.dumps(record, ensure_ascii=False)}]
     if correction:
         messages[0]["content"] += "\nA previous output failed this format check: " + correction
@@ -166,8 +242,9 @@ def resolve_gateway_profile(model, profile=None):
     return selected
 
 
-def classify_one(row, output_dir, rules, model, correction=None, *, api_key=None, gateway_profile=None):
-    messages = passage_messages(row, rules, correction)
+def classify_one(row, output_dir, rules, model, correction=None, *, api_key=None, gateway_profile=None,
+                 schema="checklist"):
+    messages = passage_messages(row, rules, correction, schema)
     payload = {"model": model, "messages": messages, "temperature": 0, "max_tokens": 7000,
                "response_format": {"type": "json_object"}, "stream": False}
     if resolve_gateway_profile(model, gateway_profile) == "reasoning-stream":
@@ -206,7 +283,7 @@ def classify_one(row, output_dir, rules, model, correction=None, *, api_key=None
     (output_dir / "response.txt").write_text(content, encoding="utf-8")
     if choice.get("finish_reason") != "stop":
         raise ValueError(f"Incomplete API response: {choice.get('finish_reason')}")
-    label = parse_labels(content, [row])[0]
+    label = parse_labels(content, [row], schema)[0]
     save_json(output_dir / "label.json", label)
     return label
 

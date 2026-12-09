@@ -5,10 +5,56 @@ import pytest
 from symsub.classify import parse_labels
 
 
+NO_ANCHORS = dict.fromkeys(("named_system", "specified_task", "number", "governance_body", "policy",
+                            "named_counterparty"))
+
+
 def external_label(id):
+    return {"id": id, "category": "external_ai", "anchors": dict(NO_ANCHORS),
+            "content_type": None, "status": None, "evidence": "AI legislation",
+            "needs_review": False, "review_note": None}
+
+
+def legacy_label(id):
     return {"id": id, "category": "external_ai", "substance": None, "anchor_types": [],
             "content_type": None, "status": None, "evidence": "AI legislation",
             "needs_review": False, "review_note": None}
+
+
+def own_label(**anchors):
+    return {"id": "P1", "category": "own_ai", "anchors": {**NO_ANCHORS, **anchors},
+            "content_type": "internal_process", "status": "in_use", "evidence": "uses AI",
+            "needs_review": False, "review_note": None}
+
+
+def test_checklist_derives_substance_and_anchor_types_from_quotes():
+    row = {"passage_id": "x", "target": "The Company uses AI to triage claims in its Claims Hub."}
+    label, = parse_labels(json.dumps({"labels": [own_label(named_system="Claims Hub",
+                                                          specified_task="triage claims")]}), [row])
+    assert label["substance"] == "substantive"
+    assert label["anchor_types"] == ["named_system", "specified_task"]
+    label, = parse_labels(json.dumps({"labels": [own_label()]}), [row])
+    assert label["substance"] == "symbolic" and label["anchor_types"] == []
+
+
+def test_checklist_ignores_model_supplied_substance_and_rejects_unquoted_anchor():
+    row = {"passage_id": "x", "target": "The Company uses AI."}
+    claimed = {**own_label(), "substance": "substantive", "anchor_types": ["number"]}
+    assert parse_labels(json.dumps({"labels": [claimed]}), [row])[0]["substance"] == "symbolic"
+    with pytest.raises(ValueError, match="Anchor named_system"):
+        parse_labels(json.dumps({"labels": [own_label(named_system="Claims Hub")]}), [row])
+    with pytest.raises(ValueError, match="every anchor must be null"):
+        quoted = {**external_label("P1"), "anchors": {**NO_ANCHORS, "policy": "uses AI"}}
+        parse_labels(json.dumps({"labels": [quoted]}), [row])
+
+
+def test_schema_can_be_required_and_legacy_runs_still_parse():
+    row = {"passage_id": "x", "target": "AI legislation changes."}
+    assert parse_labels(json.dumps({"labels": [legacy_label("P1")]}), [row])[0]["anchor_types"] == []
+    with pytest.raises(ValueError, match="fields"):
+        parse_labels(json.dumps({"labels": [legacy_label("P1")]}), [row], "checklist")
+    with pytest.raises(ValueError, match="fields"):
+        parse_labels(json.dumps({"labels": [external_label("P1")]}), [row], "legacy")
 
 
 def test_labels_link_back_to_target_even_when_model_reorders():

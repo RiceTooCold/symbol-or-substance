@@ -74,6 +74,21 @@ uv run python -m symsub.pilot_results "$PILOT/canonical-input" "$PILOT/gemma-can
 
 同一批次中斷可使用原指令續跑。模型、輸入及 codebook 的指紋會在續跑前比對。使用 `--previous-inputs` 與 `--previous-run` 時，程式另比對每筆實際送出的文字、前後文和章節。保留舊批次的原始回覆目錄可追查沿用的標註。兩份完整結果可執行 `uv run python -m symsub.compare_pilots 第一份結果目錄 第二份結果目錄 比較目錄`，輸出逐段對照、分歧和 Cohen’s κ。
 
+### 錨點清單格式與指定段落
+
+現行 codebook 要模型對六種錨點各給一段 TARGET 原文引文或 `null`（`anchors` 物件），`anchor_types` 與 `substance` 由程式推出，不由模型判斷。這是預設的 `--label-schema checklist`。重現 504 段試作這類舊批次時，改用當時的 codebook 並加 `--label-schema legacy`。
+
+`--ids` 只跑檔案列出的段落 ID（每行一個），其餘段落不送出；ID 清單的指紋寫進 `configuration.json`，續跑時一併比對。例如 validation B 組用 Nemotron 開推理：
+
+```sh
+PILOT=data/classification/pilot
+uv run python -m symsub.pilot_batch "$PILOT/12-firm-fy2022-25/input/passages.csv" "$PILOT/validation/group-B/nemotron" \
+  --ids "$PILOT/validation/group-B-ids.txt" --codebook codebook/codebook.md \
+  --model nvidia/nemotron-3.5-super-vl:free --gateway-profile reasoning-stream --authenticated --workers 3
+```
+
+`.env` 放自己的 `KILO_API_KEY`。Kilo 免費模型每小時約 200 次請求，同一個 IP 上的所有免費模型共用；推理版 Nemotron 平均每段約 1.35 次請求，被截斷時會自動放寬輸出上限重試。中斷後用同一指令續跑。
+
 ### 輸入與評估
 
 - 輸入預設沿用資料組的段落邊界。已完成的 504 段試作曾接回 Snap FY2024 的 `0001564408-25-000019-00408`；重現該批輸入時加 `--reproduce-page-repairs` 並保留原批次的 `preparation.json`。更動段落表後應重新比對文字、引文與上下文。

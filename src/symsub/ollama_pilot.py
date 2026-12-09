@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from urllib.request import Request, urlopen
 
-from .classify import ANCHORS, CONTENT, STATUS, parse_labels, passage_messages, save_json
+from .classify import ANCHOR_KEYS, ANCHORS, CONTENT, STATUS, parse_labels, passage_messages, save_json
 
 BASE = "http://127.0.0.1:11434"
 
@@ -24,15 +24,23 @@ def local_model_info(model):
     return {"ollama_digest": found["digest"], "ollama_version": version}
 
 
-def label_schema(*, enforce_category_fields=False, enforce_governance_status=False, evidence_pattern=None, evidence_choices=None):
+def label_schema(*, enforce_category_fields=False, enforce_governance_status=False, evidence_pattern=None, evidence_choices=None,
+                 schema="checklist"):
     def nullable_enum(values):
         return {"enum": [*sorted(values), None]}
 
+    def anchors(kind):
+        return {"type": "object", "properties": {k: kind for k in ANCHOR_KEYS}, "required": ANCHOR_KEYS,
+                "additionalProperties": False}
+
+    checklist = schema == "checklist"
     fields = {
         "id": {"enum": ["P1"]},
         "category": {"enum": ["own_ai", "external_ai", "not_ai"]},
-        "substance": nullable_enum(["substantive", "symbolic"]),
-        "anchor_types": {"type": "array", "items": {"enum": sorted(ANCHORS)}},
+        **({"anchors": anchors({"type": ["string", "null"]})} if checklist else {
+            "substance": nullable_enum(["substantive", "symbolic"]),
+            "anchor_types": {"type": "array", "items": {"enum": sorted(ANCHORS)}},
+        }),
         "content_type": nullable_enum(CONTENT),
         "status": nullable_enum(STATUS),
         "evidence": {"type": "string"},
@@ -45,11 +53,16 @@ def label_schema(*, enforce_category_fields=False, enforce_governance_status=Fal
         fields["evidence"]["pattern"] = evidence_pattern
     label = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
     if enforce_category_fields or enforce_governance_status:
-        own = {**fields, "category": {"enum": ["own_ai"]}, "substance": {"enum": ["symbolic", "substantive"]},
+        own = {**fields, "category": {"enum": ["own_ai"]},
                "content_type": {"enum": sorted(CONTENT)}, "status": {"enum": sorted(STATUS)}}
         other = {**fields, "category": {"enum": ["external_ai", "not_ai"]},
-                 **{key: {"type": "null"} for key in ("substance", "content_type", "status")},
-                 "anchor_types": {"type": "array", "items": {"enum": sorted(ANCHORS)}, "maxItems": 0}}
+                 "content_type": {"type": "null"}, "status": {"type": "null"}}
+        if checklist:
+            other["anchors"] = anchors({"type": "null"})
+        else:
+            own["substance"] = {"enum": ["symbolic", "substantive"]}
+            other.update(substance={"type": "null"},
+                         anchor_types={"type": "array", "items": {"enum": sorted(ANCHORS)}, "maxItems": 0})
         branches = [own, other]
         if enforce_governance_status:
             branches = [
@@ -117,7 +130,7 @@ def literal_evidence_choices(folder, target):
     return sorted(choices)
 
 
-def classify_local(row, folder, rules, model, correction=None, *, model_info):
+def classify_local(row, folder, rules, model, correction=None, *, model_info, schema="checklist"):
     folder.mkdir(parents=True, exist_ok=False)
     errors = correction or ""
     if correction:
@@ -144,9 +157,9 @@ def classify_local(row, folder, rules, model, correction=None, *, model_info):
     if correction and errors.count("verbatim substring of TARGET") >= 6:
         choices = literal_evidence_choices(folder, row["target"])
         correction += " Select an exact excerpt from TARGET. Decide all substantive fields independently."
-    payload = {"model": model, "messages": passage_messages(row, rules, correction), "stream": False,
+    payload = {"model": model, "messages": passage_messages(row, rules, correction, schema), "stream": False,
                "format": label_schema(enforce_category_fields=category_error, enforce_governance_status=governance_error,
-                                      evidence_pattern=evidence_pattern, evidence_choices=choices),
+                                      evidence_pattern=evidence_pattern, evidence_choices=choices, schema=schema),
                "think": False,
                "options": {"temperature": 0, "seed": 42, "num_ctx": 16384, "num_predict": 2048}}
     save_json(folder / "request.json", payload)
@@ -170,6 +183,6 @@ def classify_local(row, folder, rules, model, correction=None, *, model_info):
         raise ValueError(f"Unexpected or incomplete Ollama response: {receipt['finish_reason']}")
     if prompt >= payload["options"]["num_ctx"]-1:
         raise ValueError("Ollama input reached its configured context limit")
-    label = parse_labels(content, [row])[0]
+    label = parse_labels(content, [row], schema)[0]
     save_json(folder / "label.json", label)
     return label

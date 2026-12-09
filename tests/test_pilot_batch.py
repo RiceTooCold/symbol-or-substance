@@ -31,6 +31,8 @@ def test_batch_resumes_without_resending_cached_or_reused_passages(tmp_path, mon
         return dict(
             passage_id=ident,
             category="external_ai",
+            anchors=dict.fromkeys(("named_system", "specified_task", "number", "governance_body", "policy",
+                                   "named_counterparty")),
             substance=None,
             anchor_types=[],
             content_type=None,
@@ -50,12 +52,14 @@ def test_batch_resumes_without_resending_cached_or_reused_passages(tmp_path, mon
     input_csv(prior, [("a", "AI rule"), ("b", "different AI rule")])
     digest = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
     (old_run / "run.json").write_text(
-        json.dumps({"model": "test:free", "codebook_sha256": digest(book), "input_sha256": digest(prior)})
+        json.dumps({"model": "test:free", "label_schema": "checklist", "codebook_sha256": digest(book),
+                    "input_sha256": digest(prior)})
     )
     (old_run / "labels.json").write_text(json.dumps([annotation(i) for i in ("a", "b")]))
     sent = []
 
-    def model(row, folder, rules, name, correction, *, api_key=None, gateway_profile=None):
+    def model(row, folder, rules, name, correction, *, api_key=None, gateway_profile=None, schema=None):
+        assert schema == "checklist"
         sent.append(row["passage_id"])
         folder.mkdir()
         label = annotation(row["passage_id"])
@@ -68,6 +72,21 @@ def test_batch_resumes_without_resending_cached_or_reused_passages(tmp_path, mon
     assert pilot_batch.run(source, book, out, "test:free", 1)
     assert sent == ["b"]
     assert json.loads((out / "run.json").read_text())["states"] == {"reused": 1, "cached": 1}
+
+    ids = tmp_path / "ids.txt"
+    ids.write_text("b\n\n")
+    selected = tmp_path / "selected"
+    assert pilot_batch.run(source, book, selected, "test:free", 1, ids=pilot_batch.read_ids(ids))
+    assert sent == ["b", "b"]
+    config = json.loads((selected / "configuration.json").read_text())
+    assert config["selected_passages"] == 1 and config["label_schema"] == "checklist"
+    ids.write_text("b\nmissing\n")
+    try:
+        pilot_batch.run(source, book, tmp_path / "bad", "test:free", 1, ids=pilot_batch.read_ids(ids))
+    except ValueError as exc:
+        assert "not in the input" in str(exc)
+    else:
+        raise AssertionError("an unknown ID must stop the run")
 
 
 def test_reused_quote_retains_original_attempt_and_prompt_change(tmp_path):
