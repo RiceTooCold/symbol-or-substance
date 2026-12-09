@@ -17,7 +17,7 @@ This codebook is the single source for both human coders and the LLM classifier.
 
 ## Decision tree
 
-Answer the questions in order. Stop at the first terminal label.
+Answer the questions in order. Stop at the first terminal label. At Q3 the coder does not choose `substantive` or `symbolic`: it answers the anchor checklist, and the label follows by rule.
 
 ```mermaid
 flowchart TD
@@ -25,9 +25,9 @@ flowchart TD
   Q1 -- no --> NA[not_ai]
   Q1 -- yes --> Q2{"Q2. Is the AI the Company's own:<br>its use, product, investment,<br>governance, or risk from its own AI?"}
   Q2 -- no --> EX[external_ai]
-  Q2 -- yes --> Q3{"Q3. Does TARGET contain at least one<br>anchor about the Company's own AI?"}
-  Q3 -- yes --> SUB["own_ai + substantive"]
-  Q3 -- no --> SYM["own_ai + symbolic"]
+  Q2 -- yes --> Q3["Q3. Anchor checklist: for each anchor type,<br>quote it from TARGET or answer null"]
+  Q3 -- "any quote" --> SUB["own_ai + substantive"]
+  Q3 -- "all null" --> SYM["own_ai + symbolic"]
   SUB --> T[Then code content_type and status]
   SYM --> T
 ```
@@ -121,7 +121,9 @@ flowchart TD
 
 **Definition.** `TARGET` contains at least one **anchor**: a concrete detail about the Company's own AI that an outside reader could in principle check.
 
-**Anchor types** (`anchor_types`; list every type present):
+**Anchor checklist.** For an `own_ai` paragraph, answer every one of the six anchor types below, one at a time. For each type, either give the shortest exact substring of `TARGET` that is that anchor, or answer `null`. Answer `null` when you cannot point to such a substring, when the candidate falls under the negative clarification below, or when you are unsure. Do not decide `substantive` or `symbolic` yourself: a paragraph is `substantive` if and only if at least one answer is a quote, and `anchor_types` lists the types that have a quote. Both are derived by program.
+
+**Anchor types:**
 
 | Type | What qualifies | Example (synthetic) |
 |---|---|---|
@@ -222,12 +224,11 @@ Apply in order:
 
 ## `evidence`
 
-The shortest exact substring of `TARGET` that supports the label:
-- For `substantive`: the shortest substring containing every anchor listed in `anchor_types`.
-- For `symbolic`: the substring mentioning the Company's AI.
+The shortest exact substring of `TARGET` that supports `category`:
+- For `own_ai`: the substring that attributes the AI to the Company.
 - For `external_ai` and `not_ai`: the substring that shows why.
 
-It must appear verbatim in `TARGET` (compared after collapsing whitespace), so it can be checked by program. The verifiability audit uses the anchor in this substring as the thing to look up.
+It must appear verbatim in `TARGET` (compared after collapsing whitespace), so it can be checked by program. The anchor quotes in `anchors` are checked the same way, and the verifiability audit uses them as the things to look up.
 
 ## `needs_review`
 
@@ -242,14 +243,17 @@ Not finding an anchor is not a reason for review: that is `symbolic` by definiti
 | Field | Values | When empty |
 |---|---|---|
 | `category` | `own_ai`, `external_ai`, `not_ai` | Never |
-| `substance` | `substantive`, `symbolic` | `null` unless `own_ai` |
-| `anchor_types` | list from the anchor table | `[]` unless `substantive` |
+| `anchors` | object with all six anchor types as keys (`named_system`, `specified_task`, `number`, `governance_body`, `policy`, `named_counterparty`); each value is an exact substring of `TARGET` or `null` | every value `null` unless `own_ai` |
 | `content_type` | see above | `null` unless `own_ai` |
 | `status` | see above | `null` unless `own_ai` |
 | `evidence` | exact substring of `TARGET` | Never |
 | `needs_review` | `true` / `false` | Never |
 | `review_note` | one line | `null` unless `needs_review` is `true` |
 
+Derived by program, not by the coder:
+- `anchor_types`: the keys of `anchors` whose value is a quote.
+- `substance`: `substantive` if `anchor_types` is not empty, otherwise `symbolic`; `null` unless `own_ai`.
+
 Every record must satisfy, and can be checked by program:
-- `substance` is `substantive` exactly when `anchor_types` is not empty.
-- If `category` is not `own_ai`, then `substance`, `content_type` and `status` are `null` and `anchor_types` is `[]`.
+- Every non-null value in `anchors` and `evidence` appears verbatim in `TARGET` (after collapsing whitespace).
+- If `category` is not `own_ai`, then `content_type` and `status` are `null` and every value in `anchors` is `null`.
