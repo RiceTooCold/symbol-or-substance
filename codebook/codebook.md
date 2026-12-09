@@ -136,7 +136,7 @@ flowchart TD
 - **Operation:** a verb, or its noun form, that produces a specific output: detect, predict, forecast, classify, score, rank, recommend, match, route, extract, summarize, translate, transcribe, generate, draft, write. Goal verbs never fill this slot: improve, enhance, optimize, support, streamline, transform, accelerate, help, drive, power, process, manage, handle, analyze.
 - **Object:** a concrete item the operation acts on, narrower than a business function: transactions, invoices, service requests, code, images, store demand, product descriptions. Business functions and abstractions do not fill it: operations, customer service, claims handling, supply chain, marketing, data, insights, decisions, efficiency, content.
 
-Noun phrases count when both slots are present ("fraud detection", "demand forecasting", "code generation", "churn prediction"), since the compound names both the operation and its object. If either slot is missing, or only a goal is stated, it is not an anchor.
+Noun phrases count when both slots are present ("fraud detection", "demand forecasting", "code generation", "churn prediction"), since the compound names both the operation and its object. A compound that names a goal or area instead of an operation does not count ("anti-fraud", "fraud prevention", "risk management", "customer experience"). If either slot is missing, or only a goal is stated, it is not an anchor.
 
 **Clarification.**
 - One anchor is enough. A paragraph that mixes broad rhetoric with one anchor is `substantive`.
@@ -157,6 +157,8 @@ Noun phrases count when both slots are present ("fraud detection", "demand forec
 - The Board of Directors or "management" in general, or a body that oversees a list of risks with AI as one item.
 - A statement that policies exist, with no name and no provision ("we have policies to promote responsible AI use"). A provision is a rule about how the Company's AI is built, used or checked; monitoring or complying with laws is not one.
 - The name of a law or regulation (the EU AI Act), even when it applies to the Company.
+- Descriptions of what could go wrong with AI: inaccurate, false or biased outputs, errors or flaws in models or algorithms, rights to training data, uncertainty over intellectual property, security or privacy incidents. These describe risks, not what the AI does, and are never `specified_task`, `number` or `named_system`.
+- A possible or potential future use ("the potential incorporation of AI into our systems").
 - A third-party product named without the Company's own activity ("tools such as ChatGPT could disrupt our industry").
 
 ### Label: `symbolic`
@@ -212,10 +214,11 @@ Consider only statements about the Company's own AI, and do not weigh which topi
 
 Apply in order:
 1. `content_type` `governance`: always `not_stated`; status describes AI activity, not oversight.
-2. If `TARGET` asserts that the Company currently uses or offers the AI, `in_use`, even inside a risk paragraph ("our use of AI may expose us to..." is `in_use`). Own-AI wording that does not assert current use is `not_stated`: "to the extent we use AI, we may face claims", "our ability to adopt AI".
-3. Modal words that describe consequences ("could harm", "may expose") do not set status. Modal or future words that describe the AI activity itself ("we may deploy", "we intend to use") mean `plan`.
-4. For a transaction or spending (`investment_strategy`): completed is `in_use`; announced, signed but not closed, or budgeted is `plan`.
-5. If several stages appear, take the most advanced one stated: `in_use`, then `pilot`, then `plan`.
+2. `in_use` if `TARGET` treats the Company's AI as already existing: "we use", "we incorporate", "our AI models", "our AI offerings", "[product] uses AI". This holds inside risk sentences: "our use of AI may expose us to..." and "our AI models may contain errors" are `in_use`.
+3. `plan` if the AI activity itself is future, intended or possible: "we plan", "we will", "we intend to use", "we may deploy", "we are developing", "the potential incorporation of AI". Modal words that describe only consequences ("could harm", "may expose") do not make it `plan`.
+4. `not_stated` only for conditional or hypothetical wording that neither asserts nor plans use: "to the extent we use AI, we may face claims", "our ability to adopt AI", "if we fail to adopt AI".
+5. For a transaction or spending (`investment_strategy`): completed is `in_use`; announced, signed but not closed, or budgeted is `plan`.
+6. If several stages appear, take the most advanced one stated: `in_use`, then `pilot`, then `plan`.
 
 ## `evidence`
 
