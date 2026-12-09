@@ -32,6 +32,13 @@ flowchart TD
   SYM --> T
 ```
 
+**When unsure.** Each question has a default, so that a doubtful case gets the same answer every time:
+- Q1: if the term could plausibly mean artificial intelligence, treat it as AI.
+- Q2: if the attribution test below is not clearly met, `external_ai`. Set `needs_review` only when `CONTEXT` could settle it and does not.
+- Q3: if a phrase is not clearly an anchor, it is not one.
+- `content_type`: apply the priority order literally.
+- `status`: if the stage is not clearly stated, `not_stated`.
+
 ## Q1. Is it about AI?
 
 ### Label: `not_ai`
@@ -54,15 +61,21 @@ flowchart TD
 
 ### Label: `own_ai`
 
-**Definition.** The AI in `TARGET` belongs to the Company: AI it uses, sells, builds, invests in or governs, or risk that arises from its own AI.
+**Definition.** The AI in `TARGET` belongs to the Company: AI it uses, sells, builds, invests in or governs, or risk that arises from AI it uses, offers or relies on.
+
+**Attribution test.** `TARGET` is own AI only if the Company (we, our, the Company, its employees or its products) is the actor of an AI activity verb: use, deploy, adopt, incorporate, offer, sell, build, develop, train, acquire, invest in, hire or train staff for, oversee or govern. The verb may be planned or conditional ("we plan to use", "to the extent we use", "if we fail to adopt", "our ability to adopt AI"): these are own AI, and `status` handles how real they are. Being affected by, competing with, keeping pace with, responding to or being regulated by AI that the Company is not stated to use or offer is not own AI ("we may not keep pace with developments in AI", "AI could disrupt our industry", "the development and use of AI may harm us"). The Company may be named directly or through a pronoun that `CONTEXT` resolves.
+
+**Vendor AI.** Decide by who operates the AI, not who built it.
+- The Company operates or relies on a vendor's AI model, tool or service as part of its own products or operations ("we rolled out a third-party coding assistant to our engineers", "our AI features depend on third-party model providers"): own AI. Risk that this vendor AI fails, errs, changes terms or becomes unavailable is own AI, `content_type` `risk`.
+- A vendor uses AI inside a service whose output it delivers to the Company, and `TARGET` does not say the Company uses that AI ("our payroll provider uses AI to process records"): `external_ai`.
 
 **Clarification.**
-- AI from a vendor that the Company deploys counts as its own use ("we rolled out a third-party coding assistant to our engineers"). This differs from a vendor using AI inside a service it delivers to the Company, which is `external_ai`.
 - Employees' use of AI tools at work counts, sanctioned or not.
 - Building the Company's own AI workforce counts as investment: hiring AI engineers or data scientists, training employees in AI.
 - AI in the Company's products or services counts, including hardware or services that `TARGET` describes as built for AI workloads (AI accelerators, memory or networking designed for AI, cloud capacity offered for AI training). The test is whether the text ties AI to what the offering is or does, not to who buys it.
 - An AI acquisition or investment that the Company announces or completes is own AI (`investment_strategy`). The target's or investee's own AI becomes the Company's only once the Company owns, uses or sells it.
-- Risk counts when the Company's own AI is the source: errors in its AI products, liability from its own AI use, compliance obligations triggered by its own AI.
+- Risk counts when it arises from AI the Company uses, offers or relies on, including vendor AI under the rule above: errors in its AI products, liability from its AI use, compliance obligations triggered by its AI, failure of AI it relies on.
+- Regulation is own AI only when `TARGET` ties it to the Company's own AI use or offering. A law that applies to the Company generally is `external_ai`.
 - Statements of intent ("we plan to use AI") are own AI; Q3 and `status` handle how concrete they are.
 
 **Negative clarification.**
@@ -74,7 +87,7 @@ flowchart TD
 - AI used by attackers or other bad actors (AI-generated phishing, deepfakes).
 - A person's AI expertise or past AI roles, as in director and officer biographies, unless `TARGET` says the person is responsible for AI at the Company.
 - Competition for AI talent in the labor market ("we compete for employees with AI skills"), unless `TARGET` says what the Company itself is hiring or training.
-- AI with no owner stated: "the use of AI", "developments in AI", "the spread of generative AI", "we may not keep pace with AI". Own AI needs `TARGET` to attribute the AI to the Company (we, our, the Company, or its products), directly or through a pronoun that `CONTEXT` resolves. A risk to the Company is not the same as the Company's AI.
+- AI with no owner stated: "the use of AI", "developments in AI", "the spread of generative AI", "we may not keep pace with AI". These fail the attribution test above. A risk to the Company is not the same as the Company's AI.
 
 ### Label: `external_ai`
 
@@ -113,11 +126,17 @@ flowchart TD
 | Type | What qualifies | Example (synthetic) |
 |---|---|---|
 | `named_system` | An AI system, product, model or tool called by its proper name (product name, model name, version), own or vendor-supplied, tied to the Company's activity. "Itself AI" means the name or `TARGET` presents it as an AI model, assistant, agent or AI feature. A named product or platform that is not itself AI counts only when `TARGET` says what the AI does in it ("Ledgerline uses machine learning to flag duplicate invoices"); an AI label on the name does not ("the AI-native Ledgerline platform") | "our Atlas forecasting model" |
-| `specified_task` | A task the AI performs, stated so it can be restated as "the AI does X to Y" with a specific operation (detect, forecast, classify, recommend, generate) on a specific object (transactions, store demand, images); applies to products as well as internal processes. Task names in a list count ("churn prediction, invoice matching") | "machine-learning models score each card transaction for fraud in real time" |
+| `specified_task` | A task the AI performs, with both slots filled in `TARGET` (see the test below); applies to products as well as internal processes. Task names in a list count ("churn prediction, invoice matching") | "machine-learning models score each card transaction for fraud in real time" |
 | `number` | A numeric quantity that measures the Company's AI itself: spending, users, share, count, sales of an AI offering, the price of an AI acquisition, or a stated result of the Company's AI (accuracy, time saved, volume processed) | "AI-assisted tools are used by 12,000 employees" |
 | `governance_body` | A specific committee, named officer or role, or dedicated team stated to oversee or run the Company's AI | "the Audit Committee oversees our AI risk program" |
 | `policy` | An AI-specific policy or framework the Company adopted, either named or with at least one of its provisions stated | "we adopted an AI acceptable-use policy that prohibits entering client data" |
 | `named_counterparty` | A named counterparty in a signed or completed AI transaction: acquisition, investment, license, or purchase or supply contract | "we acquired Lumen Analytics, a computer-vision company" |
+
+**`specified_task` test.** Both slots must be filled:
+- **Operation:** a verb, or its noun form, that produces a specific output: detect, predict, forecast, classify, score, rank, recommend, match, route, extract, summarize, translate, transcribe, generate, draft, write. Goal verbs never fill this slot: improve, enhance, optimize, support, streamline, transform, accelerate, help, drive, power, process, manage, handle, analyze.
+- **Object:** a concrete item the operation acts on, narrower than a business function: transactions, invoices, service requests, code, images, store demand, product descriptions. Business functions and abstractions do not fill it: operations, customer service, claims handling, supply chain, marketing, data, insights, decisions, efficiency, content.
+
+Noun phrases count when both slots are present ("fraud detection", "demand forecasting", "code generation", "churn prediction"), since the compound names both the operation and its object. If either slot is missing, or only a goal is stated, it is not an anchor.
 
 **Clarification.**
 - One anchor is enough. A paragraph that mixes broad rhetoric with one anchor is `substantive`.
@@ -164,7 +183,7 @@ flowchart TD
 
 ## Then, for `own_ai` only
 
-### `content_type`: pick the one main subject
+### `content_type`: one value, chosen by priority
 
 | Value | Definition |
 |---|---|
@@ -172,19 +191,15 @@ flowchart TD
 | `internal_process` | AI used in the Company's own operations, including general statements about using AI within the business |
 | `governance` | The Company's own oversight, policies, ethics and accountability for AI. Legal obligations that the Company's AI triggers are `risk` |
 | `risk` | Risk arising from the Company's own AI |
-| `investment_strategy` | AI spending, R&D, acquisitions and investments, or AI strategy with no stated place of use |
+| `investment_strategy` | AI acquisitions, equity investments, stated AI spending, hiring or training AI staff, or AI strategy and R&D with no stated place of use |
 
-Judge by what `TARGET` says about the Company's AI, not by the topic of the surrounding paragraph: a risk factor that only describes an AI capability in passing is `product` or `internal_process`.
-
-If more than one fits, take the first that applies, in this order:
-1. `risk`: the Company's AI is presented as a source of what could go wrong.
-2. `governance`: the point is who is accountable or what rules apply.
-3. `product` or `internal_process`: the AI is in what the Company sells, or in its own operations.
-4. `investment_strategy`: none of the above.
-
-Two boundaries:
-- Reliance on AI that vendors supply to the Company, where the point is that the vendor could fail or be disrupted, is `risk`.
-- A statement of AI strategy about what the Company sells to clients is `product`. An AI acquisition or investment is `investment_strategy`, even when the acquired AI is later sold.
+Consider only statements about the Company's own AI, and do not weigh which topic takes more words. `SECTION` does not decide the value: a paragraph in `risk_factors` is `risk` only if rule 1 below is met. Take the first that applies:
+1. `risk`: `TARGET` states that something could go wrong because of the Company's AI, including errors, bias, security, legal or compliance exposure, failure of vendor AI it relies on, and the Company's AI efforts failing to succeed or pay off. A paragraph that describes the Company's AI without saying what could go wrong because of it is not `risk`.
+2. `governance`: who oversees the Company's AI or what rules it follows.
+3. `investment_strategy`: an AI acquisition, equity investment, stated AI spending or budget, or hiring or training AI staff, even when the AI will be sold or used internally.
+4. `product`: AI in what customers receive or interact with, including AI strategy about what the Company sells.
+5. `internal_process`: AI the Company uses to run, design, make, sell or support its business, even when the result is a product.
+6. `investment_strategy`: AI strategy or R&D with no place of use stated.
 
 ### `status`: how far along the AI activity is
 
@@ -197,7 +212,7 @@ Two boundaries:
 
 Apply in order:
 1. `content_type` `governance`: always `not_stated`; status describes AI activity, not oversight.
-2. If `TARGET` asserts that the Company currently uses or offers the AI, `in_use`, even inside a risk paragraph ("our use of AI may expose us to..." is `in_use`). Wording that does not assert current use is `not_stated`: "the development and use of AI may harm us", "our ability to adopt AI".
+2. If `TARGET` asserts that the Company currently uses or offers the AI, `in_use`, even inside a risk paragraph ("our use of AI may expose us to..." is `in_use`). Own-AI wording that does not assert current use is `not_stated`: "to the extent we use AI, we may face claims", "our ability to adopt AI".
 3. Modal words that describe consequences ("could harm", "may expose") do not set status. Modal or future words that describe the AI activity itself ("we may deploy", "we intend to use") mean `plan`.
 4. For a transaction or spending (`investment_strategy`): completed is `in_use`; announced, signed but not closed, or budgeted is `plan`.
 5. If several stages appear, take the most advanced one stated: `in_use`, then `pilot`, then `plan`.
