@@ -52,14 +52,14 @@ substance 合併 n = 102。status 九成以上是 `in_use`，一致比例高但 
 
 這是模型之間的一致性，不是準確度；人工雙編碼仍照 Roadmap 進行。
 
-## 剩下的分歧
+## 已知限制：剩下的分歧
 
 驗證集 21 段主標籤有任一模型不同（A 組 8 段、B 組 13 段，都是 CrowdStrike 或 Mizuho），原因集中在兩類，調整集的 15 段分歧也是這兩類：
 
 - **產品或功能名算不算 `named_system`**（B 組 9 段）：例如 Falcon Agent、Falcon for IT、「smart filtering」。三個模型對哪些名稱算具名 AI 系統判法不同，Nemotron 最常算成錨點。
 - **自身還是外部**（B 組 4 段）：產品段裡把 AI 寫成產業趨勢（如 Falcon 平台「為 AI 時代打造」），或 AI 跟公司服務的關係寫得很鬆，Luna 判外部、另兩個判自身。調整集裡則是供應商、資安事件為主體的風險段。
 
-兩類都是 codebook 沒寫清楚的邊界，另開 issue 處理。
+兩類都是 codebook 沒寫清楚的邊界。codebook 以第四版定版、不再修改，這兩類列為已知限制：報告 substance 時應說明，產品名與鬆散歸屬的段落在模型間最不穩定。
 
 ## 方法細節
 
