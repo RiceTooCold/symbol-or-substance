@@ -76,7 +76,7 @@ uv run python -m symsub.pilot_results "$PILOT/canonical-input" "$PILOT/gemma-can
 
 ### 錨點清單格式與指定段落
 
-現行 codebook 要模型對六種錨點各給一段 TARGET 原文引文或 `null`（`anchors` 物件），`anchor_types` 與 `substance` 由程式推出，不由模型判斷。這是預設的 `--label-schema checklist`。重現 504 段試作這類舊批次時，改用當時的 codebook 並加 `--label-schema legacy`。
+現行 codebook 要模型對六種錨點各給一段 TARGET 原文引文或 `null`（`anchors` 物件），`anchor_types` 與 `substance` 由程式推出，不由模型判斷。這是預設的 `--label-schema checklist`。引文比對時壓縮空白，並把彎引號（’ ‘ ” “）與直引號視為同一字元。重現 504 段試作這類舊批次時，改用當時的 codebook 並加 `--label-schema legacy`。
 
 `--ids` 只跑檔案列出的段落 ID（每行一個），其餘段落不送出；ID 清單的指紋寫進 `configuration.json`，續跑時一併比對。例如 validation B 組用 Nemotron 開推理：
 

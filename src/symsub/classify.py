@@ -55,8 +55,15 @@ def derive(label):
     return {"anchor_types": types, "substance": ("substantive" if types else "symbolic") if own else None}
 
 
+# Models often retype curly quotes as straight ones; treat them as the same character when matching.
+QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+
+
 def verbatim(text, target):
-    return isinstance(text, str) and bool(text.strip()) and " ".join(text.split()) in " ".join(target.split())
+    """True if text appears in target after collapsing whitespace and folding curly quotes."""
+    def norm(s):
+        return " ".join(s.translate(QUOTES).split())
+    return isinstance(text, str) and bool(text.strip()) and norm(text) in norm(target)
 
 
 def save_json(path, data):

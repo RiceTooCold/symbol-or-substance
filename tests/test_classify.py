@@ -233,3 +233,9 @@ def test_literal_choices_ground_quotes_and_keep_prior_exact_long_excerpts(tmp_pa
     choices = literal_evidence_choices(tmp_path / "attempt-7", target)
     assert all(s in target for s in choices)
     assert {quote, "rank incoming claims", "A committee reviews errors.", target} <= set(choices)
+
+
+def test_checklist_quotes_match_across_curly_and_straight_apostrophes():
+    row = {"passage_id": "x", "target": "The Company\u2019s Falcon platform\u2019s AI algorithms detect threats."}
+    label = {**own_label(named_system="Falcon platform's AI"), "evidence": "Company's Falcon platform"}
+    assert parse_labels(json.dumps({"labels": [label]}), [row])[0]["substance"] == "substantive"
