@@ -1,7 +1,6 @@
 """Run a resumable pilot on the same blinded inputs, with bounded request concurrency."""
 
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -31,7 +30,21 @@ from .ollama_pilot import classify_local, local_model_info
 
 
 def read_json(path):
-    return json.loads(path.read_text())
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def lock_exclusive(lock_file):
+    """Hold a non-blocking exclusive lock on an open file; raise BlockingIOError if it is taken."""
+    if os.name == "nt":
+        import msvcrt
+        lock_file.seek(0)
+        try:
+            msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            raise BlockingIOError(str(exc)) from exc
+    else:
+        import fcntl
+        fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
 
 def checked(label, row, schema):
@@ -73,7 +86,7 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
         rows = [r for r in rows if r["passage_id"] in wanted]
         selection = {"selected_ids_sha256": hashlib.sha256("\n".join(sorted(wanted)).encode()).hexdigest(),
                      "selected_passages": len(rows)}
-    rules = book.read_text()
+    rules = book.read_text(encoding="utf-8")
     settings = {
         **local_info,
         **gateway_settings,
@@ -284,7 +297,7 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     with (a.out / "batch.lock").open("a") as lock_file:
         try:
-            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            lock_exclusive(lock_file)
         except BlockingIOError:
             cli.exit(1, "This output directory already has an active classification run.\n")
         success = run(a.inputs, a.codebook, a.out, a.model, a.workers, a.previous_inputs, a.previous_run,
