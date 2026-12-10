@@ -262,6 +262,7 @@ def test_other_providers_use_their_endpoint_and_key(tmp_path, monkeypatch):
     (o_url, o_auth, o_payload), (m_url, _, m_payload) = seen
     assert o_url == "https://api.openai.com/v1/chat/completions" and o_auth == "Bearer k"
     assert "max_tokens" not in o_payload and o_payload["max_completion_tokens"] == 7000
+    assert "temperature" not in o_payload and m_payload["temperature"] == 0
     assert "reasoning" not in o_payload and "reasoning" not in m_payload
     assert m_url == "https://api.meta.ai/v1/chat/completions" and m_payload["model"] == "muse-ember-1.1"
     run = json.loads((tmp_path / "o" / "run.json").read_text())

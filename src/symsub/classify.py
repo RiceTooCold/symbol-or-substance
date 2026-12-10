@@ -268,8 +268,10 @@ def classify_one(row, output_dir, rules, model, correction=None, *, api_key=None
     elif provider == "kilo":
         payload["reasoning"] = {"effort": "none", "exclude": True}
     if provider == "openai":
-        # OpenAI takes the output cap as max_completion_tokens.
+        # OpenAI takes the output cap as max_completion_tokens, and its reasoning models accept only the
+        # default temperature (1), so their output is not fixed the way temperature 0 is elsewhere.
         payload["max_completion_tokens"] = payload.pop("max_tokens")
+        del payload["temperature"]
     output_dir.mkdir(parents=True, exist_ok=False)
     save_json(output_dir / "request.json", payload)
     req = Request(endpoint, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
