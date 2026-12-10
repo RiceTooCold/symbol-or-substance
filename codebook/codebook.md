@@ -34,7 +34,7 @@ flowchart TD
 
 **When unsure.** Each question has a default, so that a doubtful case gets the same answer every time:
 - Q1: if the term could plausibly mean artificial intelligence, treat it as AI.
-- Q2: if the attribution test below is not clearly met, `ai_mention`. Set `needs_review` only when `CONTEXT` could settle it and does not.
+- Q2: if the claim test below is not clearly met, `ai_mention`. Set `needs_review` only when `CONTEXT` could settle it and does not.
 - Q3: if a phrase is not clearly an anchor, it is not one.
 - `content_type`: apply the priority order literally.
 - `status`: if the stage is not clearly stated, `not_stated`.
@@ -61,9 +61,9 @@ flowchart TD
 
 ### Label: `ai_claim`
 
-**Definition.** The AI in `TARGET` belongs to the Company: AI it uses, sells, builds, invests in or governs, or risk that arises from AI it uses, offers or relies on.
+**Definition.** `TARGET` claims an AI activity of the Company: that it uses, sells, builds, invests in or governs AI, or bears risk from AI it uses, offers or relies on.
 
-**Attribution test.** `TARGET` is an AI claim only if the Company (we, our, the Company, its employees or its products) is the actor of an AI activity verb: use, deploy, adopt, incorporate, offer, sell, build, develop, train, acquire, invest in, hire or train staff for, oversee or govern. `TARGET` must claim that the Company is doing, has done or plans to do that activity. Wording that claims no activity is not an AI claim: hypothetical, conditional, ability, failure, mere possibility or negation ("if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI", "we may deploy AI", "the potential incorporation of AI", "we do not use AI"). Being affected by, competing with, keeping pace with, responding to or being regulated by AI that the Company is not stated to use or offer is not an AI claim ("we may not keep pace with developments in AI", "AI could disrupt our industry", "the development and use of AI may harm us"). The Company may be named directly or through a pronoun that `CONTEXT` resolves.
+**Claim test.** `TARGET` is an AI claim only if the Company (we, our, the Company, its employees or its products) is the actor of an AI activity verb: use, deploy, adopt, incorporate, offer, sell, build, develop, train, acquire, invest in, hire or train staff for, oversee or govern. `TARGET` must claim that the Company is doing, has done or plans to do that activity. Wording that claims no activity is not an AI claim: hypothetical, conditional, ability, failure, mere possibility or negation ("if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI", "we may deploy AI", "the potential incorporation of AI", "we do not use AI"). Being affected by, competing with, keeping pace with, responding to or being regulated by AI that the Company is not stated to use or offer is not an AI claim ("we may not keep pace with developments in AI", "AI could disrupt our industry", "the development and use of AI may harm us"). The Company may be named directly or through a pronoun that `CONTEXT` resolves.
 
 | Wording | Label |
 |---|---|
@@ -96,15 +96,15 @@ flowchart TD
 - AI used by attackers or other bad actors (AI-generated phishing, deepfakes).
 - A person's AI expertise or past AI roles, as in director and officer biographies, unless `TARGET` says the person is responsible for AI at the Company.
 - Competition for AI talent in the labor market ("we compete for employees with AI skills"), unless `TARGET` says what the Company itself is hiring or training.
-- AI with no owner stated: "the use of AI", "developments in AI", "the spread of generative AI", "we may not keep pace with AI". These fail the attribution test above. A risk to the Company is not the same as the Company's AI.
+- AI with no owner stated: "the use of AI", "developments in AI", "the spread of generative AI", "we may not keep pace with AI". These fail the claim test above. A risk to the Company is not the same as the Company's AI.
 
 ### Label: `ai_mention`
 
-**Definition.** `TARGET` refers to AI, but the AI belongs to others or to the environment the Company operates in. A vendor's AI tool that the Company itself deploys is not external.
+**Definition.** `TARGET` refers to AI but makes no AI claim: the AI belongs to others or to the environment, or `TARGET` speaks of the Company without claiming any AI activity (hypothetical, conditional, ability, failure, possibility or negation). A vendor's AI tool that the Company itself deploys is an AI claim.
 
-**Clarification.** Covers competitors', customers', suppliers' and attackers' AI, general AI risk to the industry, AI regulation in general, macro trends, demand driven by others' AI, individuals' AI background, competition for AI talent, AI with no owner stated, and statements that the Company does not use AI.
+**Clarification.** Covers competitors', customers', suppliers' and attackers' AI, general AI risk to the industry, AI regulation in general, macro trends, demand driven by others' AI, individuals' AI background, competition for AI talent, AI with no owner stated, hypothetical or conditional wording about the Company, and statements that the Company does not use AI.
 
-**Negative clarification.** If the Company's own AI is also present, choose `ai_claim`.
+**Negative clarification.** If `TARGET` also makes an AI claim, choose `ai_claim`.
 
 **Examples** (synthetic):
 
@@ -122,7 +122,7 @@ flowchart TD
 | "Ms. Reyes previously led the machine-learning research group at a global software company." | `ai_mention` | A director's background, not the Company's AI |
 | "Results may vary with shifts in the technology landscape such as AI." | `ai_mention` | No owner of the AI is stated |
 | "Our staff may lack the skills that future AI tools will demand." | `ai_mention` | A risk to the Company, but no AI of the Company's is stated |
-| "Our increasing use of AI in our operations may expose us to new cyber risks." | `ai_claim` | "Our use" attributes the AI to the Company |
+| "Our increasing use of AI in our operations may expose us to new cyber risks." | `ai_claim` | "Our increasing use" claims current use by the Company |
 
 ## Q3. Substantive or symbolic?
 
@@ -234,7 +234,7 @@ Apply in order:
 ## `evidence`
 
 The shortest exact substring of `TARGET` that supports `category`:
-- For `ai_claim`: the substring that attributes the AI to the Company.
+- For `ai_claim`: the substring that makes the claim.
 - For `ai_mention` and `not_ai`: the substring that shows why.
 
 It must appear verbatim in `TARGET` (compared after collapsing whitespace), so it can be checked by program. The anchor quotes in `anchors` are checked the same way, and the verifiability audit uses them as the things to look up.
