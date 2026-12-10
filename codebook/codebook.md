@@ -23,18 +23,18 @@ Answer the questions in order. Stop at the first terminal label. At Q3 the coder
 flowchart TD
   Q1{"Q1. Does TARGET refer to<br>artificial intelligence?"}
   Q1 -- no --> NA[not_ai]
-  Q1 -- yes --> Q2{"Q2. Is the AI the Company's own:<br>its use, product, investment,<br>governance, or risk from its own AI?"}
-  Q2 -- no --> EX[external_ai]
+  Q1 -- yes --> Q2{"Q2. AI claim: does TARGET claim the Company's own<br>AI use, product, investment,<br>governance, or risk from its own AI?"}
+  Q2 -- no --> EX[ai_mention]
   Q2 -- yes --> Q3["Q3. Anchor checklist: for each anchor type,<br>quote it from TARGET or answer null"]
-  Q3 -- "any quote" --> SUB["own_ai + substantive"]
-  Q3 -- "all null" --> SYM["own_ai + symbolic"]
+  Q3 -- "any quote" --> SUB["ai_claim + substantive"]
+  Q3 -- "all null" --> SYM["ai_claim + symbolic"]
   SUB --> T[Then code content_type and status]
   SYM --> T
 ```
 
 **When unsure.** Each question has a default, so that a doubtful case gets the same answer every time:
 - Q1: if the term could plausibly mean artificial intelligence, treat it as AI.
-- Q2: if the attribution test below is not clearly met, `external_ai`. Set `needs_review` only when `CONTEXT` could settle it and does not.
+- Q2: if the attribution test below is not clearly met, `ai_mention`. Set `needs_review` only when `CONTEXT` could settle it and does not.
 - Q3: if a phrase is not clearly an anchor, it is not one.
 - `content_type`: apply the priority order literally.
 - `status`: if the stage is not clearly stated, `not_stated`.
@@ -57,34 +57,34 @@ flowchart TD
 **Negative example** (synthetic):
 - "We may not keep pace with developments in AI." *This refers to AI; continue to Q2.*
 
-## Q2. Is it the Company's own AI?
+## Q2. Is it an AI claim?
 
-### Label: `own_ai`
+### Label: `ai_claim`
 
 **Definition.** The AI in `TARGET` belongs to the Company: AI it uses, sells, builds, invests in or governs, or risk that arises from AI it uses, offers or relies on.
 
-**Attribution test.** `TARGET` is own AI only if the Company (we, our, the Company, its employees or its products) is the actor of an AI activity verb: use, deploy, adopt, incorporate, offer, sell, build, develop, train, acquire, invest in, hire or train staff for, oversee or govern. `TARGET` must claim that the Company is doing, has done or plans to do that activity. Wording that claims no activity is not own AI: hypothetical, conditional, ability, failure, mere possibility or negation ("if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI", "we may deploy AI", "the potential incorporation of AI", "we do not use AI"). Being affected by, competing with, keeping pace with, responding to or being regulated by AI that the Company is not stated to use or offer is not own AI ("we may not keep pace with developments in AI", "AI could disrupt our industry", "the development and use of AI may harm us"). The Company may be named directly or through a pronoun that `CONTEXT` resolves.
+**Attribution test.** `TARGET` is an AI claim only if the Company (we, our, the Company, its employees or its products) is the actor of an AI activity verb: use, deploy, adopt, incorporate, offer, sell, build, develop, train, acquire, invest in, hire or train staff for, oversee or govern. `TARGET` must claim that the Company is doing, has done or plans to do that activity. Wording that claims no activity is not an AI claim: hypothetical, conditional, ability, failure, mere possibility or negation ("if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI", "we may deploy AI", "the potential incorporation of AI", "we do not use AI"). Being affected by, competing with, keeping pace with, responding to or being regulated by AI that the Company is not stated to use or offer is not an AI claim ("we may not keep pace with developments in AI", "AI could disrupt our industry", "the development and use of AI may harm us"). The Company may be named directly or through a pronoun that `CONTEXT` resolves.
 
 | Wording | Label |
 |---|---|
-| "we use AI to...", "our AI models may contain errors" | `own_ai`, `in_use` |
-| "we plan to / will / intend to deploy AI", "we are developing" | `own_ai`, `plan` |
-| "if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI" | `external_ai` |
-| "we may not keep pace with AI", "we do not use AI" | `external_ai` |
-| "the potential incorporation of AI", "we may deploy AI" (possible, not intended) | `external_ai` |
+| "we use AI to...", "our AI models may contain errors" | `ai_claim`, `in_use` |
+| "we plan to / will / intend to deploy AI", "we are developing" | `ai_claim`, `plan` |
+| "if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI" | `ai_mention` |
+| "we may not keep pace with AI", "we do not use AI" | `ai_mention` |
+| "the potential incorporation of AI", "we may deploy AI" (possible, not intended) | `ai_mention` |
 
 **Vendor AI.** Decide by who operates the AI, not who built it.
-- The Company operates or relies on a vendor's AI model, tool or service as part of its own products or operations ("we rolled out a third-party coding assistant to our engineers", "our AI features depend on third-party model providers"): own AI. Risk that this vendor AI fails, errs, changes terms or becomes unavailable is own AI, `content_type` `risk`.
-- A vendor uses AI inside a service whose output it delivers to the Company, and `TARGET` does not say the Company uses that AI ("our payroll provider uses AI to process records"): `external_ai`.
+- The Company operates or relies on a vendor's AI model, tool or service as part of its own products or operations ("we rolled out a third-party coding assistant to our engineers", "our AI features depend on third-party model providers"): an AI claim. Risk that this vendor AI fails, errs, changes terms or becomes unavailable is an AI claim, `content_type` `risk`.
+- A vendor uses AI inside a service whose output it delivers to the Company, and `TARGET` does not say the Company uses that AI ("our payroll provider uses AI to process records"): `ai_mention`.
 
 **Clarification.**
 - Employees' use of AI tools at work counts, sanctioned or not.
 - Building the Company's own AI workforce counts as investment: hiring AI engineers or data scientists, training employees in AI.
 - AI in the Company's products or services counts, including hardware or services that `TARGET` describes as built for AI workloads (AI accelerators, memory or networking designed for AI, cloud capacity offered for AI training). The test is whether the text ties AI to what the offering is or does, not to who buys it.
-- An AI acquisition or investment that the Company announces or completes is own AI (`investment_strategy`). The target's or investee's own AI becomes the Company's only once the Company owns, uses or sells it.
+- An AI acquisition or investment that the Company announces or completes is an AI claim (`investment_strategy`). The target's or investee's own AI becomes the Company's only once the Company owns, uses or sells it.
 - Risk counts when it arises from AI the Company uses, offers or relies on, including vendor AI under the rule above: errors in its AI products, liability from its AI use, compliance obligations triggered by its AI, failure of AI it relies on.
-- Regulation is own AI only when `TARGET` ties it to the Company's own AI use or offering. A law that applies to the Company generally is `external_ai`.
-- Statements of intent ("we plan to use AI", "we will deploy") are own AI; Q3 and `status` handle how concrete they are. "May" or "potential" alone is possibility, not intent.
+- Regulation is an AI claim only when `TARGET` ties it to the Company's own AI use or offering. A law that applies to the Company generally is `ai_mention`.
+- Statements of intent ("we plan to use AI", "we will deploy") are AI claims; Q3 and `status` handle how concrete they are. "May" or "potential" alone is possibility, not intent.
 
 **Negative clarification.**
 - AI used by customers, suppliers, competitors or the industry, when the Company's own offering is not AI.
@@ -98,31 +98,31 @@ flowchart TD
 - Competition for AI talent in the labor market ("we compete for employees with AI skills"), unless `TARGET` says what the Company itself is hiring or training.
 - AI with no owner stated: "the use of AI", "developments in AI", "the spread of generative AI", "we may not keep pace with AI". These fail the attribution test above. A risk to the Company is not the same as the Company's AI.
 
-### Label: `external_ai`
+### Label: `ai_mention`
 
 **Definition.** `TARGET` refers to AI, but the AI belongs to others or to the environment the Company operates in. A vendor's AI tool that the Company itself deploys is not external.
 
 **Clarification.** Covers competitors', customers', suppliers' and attackers' AI, general AI risk to the industry, AI regulation in general, macro trends, demand driven by others' AI, individuals' AI background, competition for AI talent, AI with no owner stated, and statements that the Company does not use AI.
 
-**Negative clarification.** If the Company's own AI is also present, choose `own_ai`.
+**Negative clarification.** If the Company's own AI is also present, choose `ai_claim`.
 
 **Examples** (synthetic):
 
 | Passage | Label | Why |
 |---|---|---|
-| "Competitors that adopt AI faster than we do could gain cost advantages." | `external_ai` | The AI belongs to competitors |
-| "Growth in AI data centers increased demand for our transformers and switchgear." | `external_ai` | The demand is AI-driven, but the products are not AI-specific |
-| "Proposed AI regulations, such as the EU AI Act, may change how technology is regulated." | `external_ai` | General regulation |
-| "If the AI features in our underwriting platform produce biased results, we could face regulatory action." | `own_ai` | Risk from the Company's own AI |
-| "Our accelerators are designed to train large AI models." | `own_ai` | A product built for AI |
-| "Our liquid-cooling units are designed for high-density AI server racks." | `own_ai` | The text says the product is built for AI |
-| "Our power systems serve data centers, including those running AI workloads." | `external_ai` | The product is general; AI is where customers use it |
-| "We use a third-party generative AI tool to draft customer-service replies." | `own_ai` | Own use of a vendor's AI |
-| "Threat actors increasingly use AI to craft convincing phishing emails targeting our employees." | `external_ai` | Attackers' AI |
-| "Ms. Reyes previously led the machine-learning research group at a global software company." | `external_ai` | A director's background, not the Company's AI |
-| "Results may vary with shifts in the technology landscape such as AI." | `external_ai` | No owner of the AI is stated |
-| "Our staff may lack the skills that future AI tools will demand." | `external_ai` | A risk to the Company, but no AI of the Company's is stated |
-| "Our increasing use of AI in our operations may expose us to new cyber risks." | `own_ai` | "Our use" attributes the AI to the Company |
+| "Competitors that adopt AI faster than we do could gain cost advantages." | `ai_mention` | The AI belongs to competitors |
+| "Growth in AI data centers increased demand for our transformers and switchgear." | `ai_mention` | The demand is AI-driven, but the products are not AI-specific |
+| "Proposed AI regulations, such as the EU AI Act, may change how technology is regulated." | `ai_mention` | General regulation |
+| "If the AI features in our underwriting platform produce biased results, we could face regulatory action." | `ai_claim` | Risk from the Company's own AI |
+| "Our accelerators are designed to train large AI models." | `ai_claim` | A product built for AI |
+| "Our liquid-cooling units are designed for high-density AI server racks." | `ai_claim` | The text says the product is built for AI |
+| "Our power systems serve data centers, including those running AI workloads." | `ai_mention` | The product is general; AI is where customers use it |
+| "We use a third-party generative AI tool to draft customer-service replies." | `ai_claim` | Own use of a vendor's AI |
+| "Threat actors increasingly use AI to craft convincing phishing emails targeting our employees." | `ai_mention` | Attackers' AI |
+| "Ms. Reyes previously led the machine-learning research group at a global software company." | `ai_mention` | A director's background, not the Company's AI |
+| "Results may vary with shifts in the technology landscape such as AI." | `ai_mention` | No owner of the AI is stated |
+| "Our staff may lack the skills that future AI tools will demand." | `ai_mention` | A risk to the Company, but no AI of the Company's is stated |
+| "Our increasing use of AI in our operations may expose us to new cyber risks." | `ai_claim` | "Our use" attributes the AI to the Company |
 
 ## Q3. Substantive or symbolic?
 
@@ -130,7 +130,7 @@ flowchart TD
 
 **Definition.** `TARGET` contains at least one **anchor**: a concrete detail about the Company's own AI that an outside reader could in principle check.
 
-**Anchor checklist.** For an `own_ai` paragraph, answer every one of the six anchor types below, one at a time. For each type, either give the shortest exact substring of `TARGET` that is that anchor, or answer `null`. Answer `null` when you cannot point to such a substring, when the candidate falls under the negative clarification below, or when you are unsure. Do not decide `substantive` or `symbolic` yourself: a paragraph is `substantive` if and only if at least one answer is a quote, and `anchor_types` lists the types that have a quote. Both are derived by program.
+**Anchor checklist.** For an `ai_claim` paragraph, answer every one of the six anchor types below, one at a time. For each type, either give the shortest exact substring of `TARGET` that is that anchor, or answer `null`. Answer `null` when you cannot point to such a substring, when the candidate falls under the negative clarification below, or when you are unsure. Do not decide `substantive` or `symbolic` yourself: a paragraph is `substantive` if and only if at least one answer is a quote, and `anchor_types` lists the types that have a quote. Both are derived by program.
 
 **Anchor types:**
 
@@ -194,7 +194,7 @@ Noun phrases count when both slots are present ("fraud detection", "demand forec
 | "Our proprietary large language models power our platform." | `symbolic` | A technology type, not a name |
 | "Our directors and executive team oversee enterprise risks such as privacy, climate and AI." | `symbolic` | The Board in general, AI one item in a list |
 
-## Then, for `own_ai` only
+## Then, for `ai_claim` only
 
 ### `content_type`: one value, chosen by priority
 
@@ -227,15 +227,15 @@ Apply in order:
 1. `content_type` `governance`: always `not_stated`; status describes AI activity, not oversight.
 2. `in_use` if `TARGET` treats the Company's AI as already existing: "we use", "we incorporate", "our AI models", "our AI offerings", "[product] uses AI". This holds inside risk sentences: "our use of AI may expose us to..." and "our AI models may contain errors" are `in_use`.
 3. `plan` if the AI activity itself is future or intended: "we plan", "we will", "we intend to use", "we are developing". Modal words that describe only consequences ("could harm", "may expose") do not make it `plan`.
-4. `not_stated` when `TARGET` claims an AI activity but does not say how far along it is. (Conditional or hypothetical wording is not own AI; see Q2.)
+4. `not_stated` when `TARGET` claims an AI activity but does not say how far along it is. (Conditional or hypothetical wording is not an AI claim; see Q2.)
 5. For a transaction or spending (`investment_strategy`): completed is `in_use`; announced, signed but not closed, or budgeted is `plan`.
 6. If several stages appear, take the most advanced one stated: `in_use`, then `pilot`, then `plan`.
 
 ## `evidence`
 
 The shortest exact substring of `TARGET` that supports `category`:
-- For `own_ai`: the substring that attributes the AI to the Company.
-- For `external_ai` and `not_ai`: the substring that shows why.
+- For `ai_claim`: the substring that attributes the AI to the Company.
+- For `ai_mention` and `not_ai`: the substring that shows why.
 
 It must appear verbatim in `TARGET` (compared after collapsing whitespace), so it can be checked by program. The anchor quotes in `anchors` are checked the same way, and the verifiability audit uses them as the things to look up.
 
@@ -251,18 +251,18 @@ Not finding an anchor is not a reason for review: that is `symbolic` by definiti
 
 | Field | Values | When empty |
 |---|---|---|
-| `category` | `own_ai`, `external_ai`, `not_ai` | Never |
-| `anchors` | object with all six anchor types as keys (`named_system`, `specified_task`, `number`, `governance_body`, `policy`, `named_counterparty`); each value is an exact substring of `TARGET` or `null` | every value `null` unless `own_ai` |
-| `content_type` | see above | `null` unless `own_ai` |
-| `status` | see above | `null` unless `own_ai` |
+| `category` | `ai_claim`, `ai_mention`, `not_ai` | Never |
+| `anchors` | object with all six anchor types as keys (`named_system`, `specified_task`, `number`, `governance_body`, `policy`, `named_counterparty`); each value is an exact substring of `TARGET` or `null` | every value `null` unless `ai_claim` |
+| `content_type` | see above | `null` unless `ai_claim` |
+| `status` | see above | `null` unless `ai_claim` |
 | `evidence` | exact substring of `TARGET` | Never |
 | `needs_review` | `true` / `false` | Never |
 | `review_note` | one line | `null` unless `needs_review` is `true` |
 
 Derived by program, not by the coder:
 - `anchor_types`: the keys of `anchors` whose value is a quote.
-- `substance`: `substantive` if `anchor_types` is not empty, otherwise `symbolic`; `null` unless `own_ai`.
+- `substance`: `substantive` if `anchor_types` is not empty, otherwise `symbolic`; `null` unless `ai_claim`.
 
 Every record must satisfy, and can be checked by program:
 - Every non-null value in `anchors` and `evidence` appears verbatim in `TARGET` (after collapsing whitespace).
-- If `category` is not `own_ai`, then `content_type` and `status` are `null` and every value in `anchors` is `null`.
+- If `category` is not `ai_claim`, then `content_type` and `status` are `null` and every value in `anchors` is `null`.
