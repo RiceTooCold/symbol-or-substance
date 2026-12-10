@@ -14,6 +14,7 @@ from .repair_passages import repair_rows
 
 
 def read_csv(path):
+    csv.field_size_limit(max(csv.field_size_limit(), 2**30))
     with path.open(encoding="utf-8-sig", newline="") as f:
         return list(csv.DictReader(f))
 

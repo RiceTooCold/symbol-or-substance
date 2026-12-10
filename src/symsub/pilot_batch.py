@@ -51,7 +51,7 @@ def read_ids(path):
 
 
 def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=None, *, api_key=None, ollama=False,
-        gateway_profile=None, schema="checklist", ids=None, provider="kilo"):
+        gateway_profile=None, schema="checklist", ids=None, provider="kilo", max_requests_per_minute=None):
     if schema not in LABEL_SCHEMAS:
         raise ValueError(f"Unknown label schema: {schema}")
     if provider not in PROVIDERS or (ollama and provider != "kilo"):
@@ -112,9 +112,23 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
         old_rows = {r["passage_id"]: r for r in load_passages(previous_inputs)}
         for label in read_json(previous_run / "labels.json"):
             reuse[label["passage_id"]] = (old_rows[label["passage_id"]], label)
+    if max_requests_per_minute is not None and max_requests_per_minute <= 0:
+        raise ValueError("The request rate must be positive")
     stop = threading.Event()
     cooldown = 0.0
+    next_slot = 0.0
     lock = threading.Lock()
+
+    def pace():
+        # Space requests evenly: providers count bursts, and one 429 pauses every worker.
+        nonlocal next_slot
+        if not max_requests_per_minute:
+            return
+        with lock:
+            now = time.monotonic()
+            slot = max(now, next_slot)
+            next_slot = slot + 60 / max_requests_per_minute
+        time.sleep(slot - now)
 
     def one(item):
         nonlocal cooldown
@@ -153,6 +167,8 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
                     break
                 time.sleep(min(delay, 2))
             folder = dest / f"attempt-{count+step+1}"
+            if not ollama:
+                pace()
             try:
                 if ollama:
                     return "new", classify_local(row, folder, rules, model, correction, model_info=local_info,
@@ -165,6 +181,11 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
                 if isinstance(exc, (TimeoutError, ConnectionError, HTTPException)) or isinstance(
                     getattr(exc, "reason", None), (TimeoutError, ConnectionError)
                 ):
+                    continue
+                if isinstance(exc, URLError) and not isinstance(exc, HTTPError) and isinstance(exc.reason, OSError):
+                    # Lost network or DNS: pause every worker and retry rather than ending the batch.
+                    with lock:
+                        cooldown = max(cooldown, time.monotonic() + 30 * (step + 1))
                     continue
                 if isinstance(exc, HTTPError) and exc.code == 429:
                     detail = read_json(folder / "run.json").get("api_error", "")
@@ -245,6 +266,8 @@ def main():
     cli.add_argument("--ids", type=Path, help="Classify only the passage IDs listed in this file, one per line")
     cli.add_argument("--provider", choices=sorted(PROVIDERS), default="kilo",
                      help="Chat-completions service; meta and openai read META_API_KEY or OPENAI_API_KEY")
+    cli.add_argument("--max-requests-per-minute", type=float,
+                     help="Send at most this many requests per minute, evenly spaced (e.g. 125 for a 150/min limit)")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--authenticated", action="store_true", help="Use KILO_API_KEY with the selected free model")
     mode.add_argument("--ollama", action="store_true", help="Use the installed model at 127.0.0.1:11434")
@@ -266,7 +289,8 @@ def main():
             cli.exit(1, "This output directory already has an active classification run.\n")
         success = run(a.inputs, a.codebook, a.out, a.model, a.workers, a.previous_inputs, a.previous_run,
                       api_key=api_key, ollama=a.ollama, gateway_profile=a.gateway_profile,
-                      schema=a.label_schema, ids=read_ids(a.ids) if a.ids else None, provider=a.provider)
+                      schema=a.label_schema, ids=read_ids(a.ids) if a.ids else None, provider=a.provider,
+                      max_requests_per_minute=a.max_requests_per_minute)
     raise SystemExit(0 if success else 1)
 
 

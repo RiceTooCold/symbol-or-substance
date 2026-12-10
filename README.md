@@ -96,3 +96,22 @@ uv run python -m symsub.pilot_batch "$PILOT/12-firm-fy2022-25/input/passages.csv
 - 這 504 段用於試作及描述模型間分歧，其中 169 段曾用於修訂 codebook。建立人工評估集時，優先從非試作公司分層抽樣。如須從試作公司抽樣，先取得 codebook 組的校準段落 ID 並排除。兩人各自盲標，計算信度後裁決，以裁決結果衡量各模型準確度。
 - `passage_labels.csv` 的 `accepted_attempt`、`retry_count` 記錄原始標註用了幾次請求，包括沿用舊標註的段落。`retry_changed_messages`、`retry_changed_schema` 記錄最後一次與第一次送出的提示詞或輸出格式是否改變。精確設定與逐次錯誤見各批次的 `request.json`、`run.json` 和 `error.json`。失敗或尚未取得的段落保留待處理狀態。
 - 試作包含 Kilo 的免費 Nemotron（要求關閉推理、使用 JSON 物件）與本機 Ollama 的 Gemma 4 12B、Granite 4.2 8B（關閉推理、seed 42、JSON schema）。Flint 的預覽樣本使用串流推理，未填入其他模型的結果。Gateway 可選 `--gateway-profile no-reasoning` 或 `reasoning-stream`，有帳號時以 `--authenticated` 讀取 `KILO_API_KEY`。研究全量的模型、供應商與成本估計待組內定案。
+
+## 全量段落分類
+
+全體樣本沿用試作流程：切段、遮蔽申報公司、逐段分類。遮蔽規則由 `symsub.issuer_rules` 依公司名稱、SEC 舊名與股票代號自動產生，試作 12 家沿用審過的規則。自動規則未逐家審查，會漏掉三個字母以下的簡稱、子公司與帶公司名的產品名。目標段落超過 20,000 字元的是切段失敗，先排除。
+
+```sh
+FULL=data/classification/full
+uv run python -m symsub.corpus passages --workers 8 --out-dir "$FULL/corpus"
+uv run python -m symsub.issuer_rules "$FULL/issuer_rules.json" \
+  --keep data/classification/pilot/12-firm-fy2022-25/issuer_rules.json --corpus-passages "$FULL/corpus/passages.csv"
+uv run python -c "import json,csv,sys; w=csv.writer(sys.stdout); w.writerow(['cik']); [w.writerow([k]) for k in json.load(open('$FULL/issuer_rules.json'))]" > "$FULL/firms.csv"
+uv run python -m symsub.prepare_pilot "$FULL/issuer_rules.json" "$FULL/input" --corpus "$FULL/corpus" --firms "$FULL/firms.csv"
+uv run python -c "import csv; from symsub.classify import load_passages; print('\n'.join(r['passage_id'] for r in load_passages(__import__('pathlib').Path('$FULL/input/passages.csv')) if len(r['target']) <= 20000))" > "$FULL/ids-max20k.txt"
+uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/muse-v7" --ids "$FULL/ids-max20k.txt" \
+  --provider meta --model muse-ember-1.1 --codebook codebook/codebook.md --gateway-profile reasoning-stream \
+  --workers 48 --max-requests-per-minute 125
+```
+
+Meta 的 Muse 上限是每分鐘 150 次請求；`--max-requests-per-minute` 讓請求平均送出，避免瞬間超量被要求等 60 秒。斷網時所有 worker 暫停後重試；中斷後用同一指令續跑。
