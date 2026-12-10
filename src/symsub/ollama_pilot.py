@@ -8,7 +8,8 @@ from datetime import datetime, timezone
 from difflib import SequenceMatcher
 from urllib.request import Request, urlopen
 
-from .classify import ANCHOR_KEYS, ANCHORS, CONTENT, STATUS, parse_labels, passage_messages, save_json
+from .classify import (ANCHOR_KEYS, ANCHORS, CLAIM, CONTENT, LEGACY_CLAIM, LEGACY_MENTION, MENTION, STATUS,
+                       parse_labels, passage_messages, save_json)
 
 BASE = "http://127.0.0.1:11434"
 
@@ -34,9 +35,10 @@ def label_schema(*, enforce_category_fields=False, enforce_governance_status=Fal
                 "additionalProperties": False}
 
     checklist = schema == "checklist"
+    claim, mention = (CLAIM, MENTION) if checklist else (LEGACY_CLAIM, LEGACY_MENTION)
     fields = {
         "id": {"enum": ["P1"]},
-        "category": {"enum": ["own_ai", "external_ai", "not_ai"]},
+        "category": {"enum": [claim, mention, "not_ai"]},
         **({"anchors": anchors({"type": ["string", "null"]})} if checklist else {
             "substance": nullable_enum(["substantive", "symbolic"]),
             "anchor_types": {"type": "array", "items": {"enum": sorted(ANCHORS)}},
@@ -53,9 +55,9 @@ def label_schema(*, enforce_category_fields=False, enforce_governance_status=Fal
         fields["evidence"]["pattern"] = evidence_pattern
     label = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
     if enforce_category_fields or enforce_governance_status:
-        own = {**fields, "category": {"enum": ["own_ai"]},
+        own = {**fields, "category": {"enum": [claim]},
                "content_type": {"enum": sorted(CONTENT)}, "status": {"enum": sorted(STATUS)}}
-        other = {**fields, "category": {"enum": ["external_ai", "not_ai"]},
+        other = {**fields, "category": {"enum": [mention, "not_ai"]},
                  "content_type": {"type": "null"}, "status": {"type": "null"}}
         if checklist:
             other["anchors"] = anchors({"type": "null"})
@@ -137,12 +139,13 @@ def classify_local(row, folder, rules, model, correction=None, *, model_info, sc
         # A new validation error should not turn off a constraint needed on an earlier attempt.
         errors += " " + " ".join(json.loads(path.read_text())["error"]
                                  for path in folder.parent.glob("attempt-*/error.json"))
-    category_error = "own_ai attributes" in errors or "non-own AI" in errors
+    category_error = any(cue in errors for cue in ("own_ai attributes", "non-own AI", "ai_claim attributes", "non-claim"))
+    claim, mention = (CLAIM, MENTION) if schema == "checklist" else (LEGACY_CLAIM, LEGACY_MENTION)
     governance_error = "Governance requires status not_stated" in errors
     if category_error:
-        correction += (" Choose the category independently. For every own_ai entry, including symbolic entries,"
+        correction += (f" Choose the category independently. For every {claim} entry, including symbolic entries,"
                        " choose one content_type and one status from the codebook. Use not_stated when the"
-                       " stage is unspecified. Both fields are null for external_ai and not_ai.")
+                       f" stage is unspecified. Both fields are null for {mention} and not_ai.")
     evidence_pattern = None
     if "verbatim substring of TARGET" in errors and correction:
         if "verbatim substring of TARGET" not in correction:

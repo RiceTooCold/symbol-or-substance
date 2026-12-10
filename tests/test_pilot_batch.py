@@ -30,7 +30,7 @@ def test_batch_resumes_without_resending_cached_or_reused_passages(tmp_path, mon
     def annotation(ident):
         return dict(
             passage_id=ident,
-            category="external_ai",
+            category="ai_mention",
             anchors=dict.fromkeys(("named_system", "specified_task", "number", "governance_body", "policy",
                                    "named_counterparty")),
             substance=None,

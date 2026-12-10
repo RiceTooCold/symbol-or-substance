@@ -121,7 +121,8 @@ def summarize(prepared, run, firms_path, out, partial=False):
             raise ValueError(f"Empty original evidence for {ident}")
         literal_count += label["evidence"] in row["target"]
         original_unchanged += label["evidence"] == evidence
-        group = label["substance"] or label["category"]
+        # Count legacy external_ai with ai_mention so panels from either naming line up.
+        group = label["substance"] or {"external_ai": "ai_mention"}.get(label["category"], label["category"])
         counts[m["cik"], m["fy"], group] += 1
         classified.append(
             {
@@ -144,7 +145,7 @@ def summarize(prepared, run, firms_path, out, partial=False):
     for f in sorted(filings, key=lambda x: (names[x["cik"]], x["fy"])):
         cik, fy = f["cik"], f["fy"]
         row = {
-            group: counts[cik, fy, group] for group in ("substantive", "symbolic", "external_ai", "not_ai")
+            group: counts[cik, fy, group] for group in ("substantive", "symbolic", "ai_mention", "not_ai")
         }
         n = sum(row.values())
         expected = int(f["n_ai_units"])
@@ -160,7 +161,7 @@ def summarize(prepared, run, firms_path, out, partial=False):
                 "validated": n,
                 "pending": expected - n,
                 **row,
-                "own_ai": den,
+                "ai_claim": den,
                 "substantive_share": row["substantive"] / den if den and n == expected else "",
             }
         )

@@ -6,7 +6,7 @@ import json
 from collections import Counter
 from pathlib import Path
 
-from .classify import save_json
+from .classify import CLAIMS, save_json
 from .prepare_pilot import read_csv
 
 
@@ -54,7 +54,7 @@ def compare(first, second, output):
         label_a, label_b = (r["substance"] or r["category"] for r in (x, y))
         primary_pairs.append((label_a, label_b))
         category_pairs.append((x["category"], y["category"]))
-        if x["category"] == y["category"] == "own_ai":
+        if x["category"] in CLAIMS and y["category"] in CLAIMS:
             own_pairs.append((x["substance"], y["substance"]))
         matrix.setdefault(label_a, Counter())[label_b] += 1
         row = {k: x[k] for k in ("passage_id", "firm", "fy", "section", "source_target")}
@@ -76,7 +76,7 @@ def compare(first, second, output):
         "input_sha256": a["input_sha256"], "codebook_sha256": a["codebook_sha256"],
         "primary_label": agreement(primary_pairs),
         "category": agreement(category_pairs),
-        "substance_among_both_own_ai": agreement(own_pairs),
+        "substance_among_both_ai_claim": agreement(own_pairs),
         "primary_matrix_rows_a_columns_b": matrix,
     })
 

@@ -44,6 +44,13 @@ CHECKLIST_INSTRUCTIONS = INSTRUCTIONS.replace(
 assert set(ANCHOR_KEYS) == ANCHORS and CHECKLIST_INSTRUCTIONS != INSTRUCTIONS
 
 
+# Category names: the checklist schema uses the current codebook's names. Checklist runs from before the
+# rename (2026-12-10) used the legacy names; they are accepted only when rereading saved output.
+CLAIM, MENTION = "ai_claim", "ai_mention"
+LEGACY_CLAIM, LEGACY_MENTION = "own_ai", "external_ai"
+CLAIMS = {CLAIM, LEGACY_CLAIM}
+
+
 def instructions(schema):
     if schema not in LABEL_SCHEMAS:
         raise ValueError(f"Unknown label schema: {schema}")
@@ -57,7 +64,7 @@ def schema_of(label):
 def derive(label):
     """Derive anchor_types and substance from the quoted anchors; the model never sets them."""
     types = [k for k in ANCHOR_KEYS if label["anchors"][k] is not None]
-    own = label["category"] == "own_ai"
+    own = label["category"] in CLAIMS
     return {"anchor_types": types, "substance": ("substantive" if types else "symbolic") if own else None}
 
 
@@ -95,7 +102,7 @@ def load_passages(path):
 def validate(label, target, schema=None):
     """Check one label. Without a schema, accept whichever schema the label uses (for rereading old runs)."""
     if (schema or schema_of(label)) == "checklist":
-        return validate_checklist(label, target)
+        return validate_checklist(label, target, allow_legacy_names=schema is None)
     if set(label) != FIELDS | {"id"}:
         raise ValueError("Missing or unexpected label fields")
     category, substance = label["category"], label["substance"]
@@ -130,7 +137,7 @@ def validate_review(label):
         raise ValueError("An unflagged passage requires a null note")
 
 
-def validate_checklist(label, target):
+def validate_checklist(label, target, allow_legacy_names=False):
     keys = set(label) - {"id"}
     if not CHECKLIST_FIELDS <= keys <= CHECKLIST_FIELDS | DERIVED:
         raise ValueError("Missing or unexpected label fields")
@@ -138,15 +145,18 @@ def validate_checklist(label, target):
     if not isinstance(anchors, dict) or set(anchors) != ANCHORS:
         raise ValueError("anchors must be an object with exactly the six anchor types as keys")
     category = label["category"]
-    if category == "own_ai":
+    claims = CLAIMS if allow_legacy_names else {CLAIM}
+    mentions = {MENTION, LEGACY_MENTION} if allow_legacy_names else {MENTION}
+    if category in claims:
         if label["content_type"] not in CONTENT or label["status"] not in STATUS:
-            raise ValueError("Invalid own_ai attributes")
+            raise ValueError("Invalid ai_claim attributes")
         if label["content_type"] == "governance" and label["status"] != "not_stated":
             raise ValueError("Governance requires status not_stated")
-    elif category not in {"external_ai", "not_ai"} or any(label[k] is not None for k in ("content_type", "status")):
-        raise ValueError("Invalid category or non-null attributes for non-own AI")
+    elif category not in mentions | {"not_ai"} or any(label[k] is not None for k in ("content_type", "status")):
+        raise ValueError("Invalid category or non-null attributes for a non-claim (ai_mention or not_ai)")
     elif any(v is not None for v in anchors.values()):
-        raise ValueError("Invalid category or non-null attributes for non-own AI: every anchor must be null")
+        raise ValueError("Invalid category or non-null attributes for a non-claim (ai_mention or not_ai): "
+                         "every anchor must be null")
     for key, quote in anchors.items():
         if quote is not None and not verbatim(quote, target):
             raise ValueError(f"Anchor {key} is not a nonempty verbatim substring of TARGET")
@@ -175,7 +185,7 @@ def parse_labels(content, rows, schema=None):
         if kind == "checklist":
             label = {k: v for k, v in label.items() if k not in DERIVED}
         try:
-            validate(label, row["target"], kind)
+            validate(label, row["target"], schema)
         except ValueError as exc:
             raise ValueError(f"P{i}: {exc}") from exc
         derived = derive(label) if kind == "checklist" else {}

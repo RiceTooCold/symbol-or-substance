@@ -10,7 +10,7 @@ NO_ANCHORS = dict.fromkeys(("named_system", "specified_task", "number", "governa
 
 
 def external_label(id):
-    return {"id": id, "category": "external_ai", "anchors": dict(NO_ANCHORS),
+    return {"id": id, "category": "ai_mention", "anchors": dict(NO_ANCHORS),
             "content_type": None, "status": None, "evidence": "AI legislation",
             "needs_review": False, "review_note": None}
 
@@ -22,7 +22,7 @@ def legacy_label(id):
 
 
 def own_label(**anchors):
-    return {"id": "P1", "category": "own_ai", "anchors": {**NO_ANCHORS, **anchors},
+    return {"id": "P1", "category": "ai_claim", "anchors": {**NO_ANCHORS, **anchors},
             "content_type": "internal_process", "status": "in_use", "evidence": "uses AI",
             "needs_review": False, "review_note": None}
 
@@ -209,7 +209,7 @@ def test_quote_retry_retains_prior_category_constraint(tmp_path, monkeypatch):
     from symsub.ollama_pilot import classify_local
     previous = tmp_path / "attempt-1"
     previous.mkdir()
-    (previous / "error.json").write_text(json.dumps({"error": "Invalid own_ai attributes"}))
+    (previous / "error.json").write_text(json.dumps({"error": "Invalid ai_claim attributes"}))
     row = dict(passage_id="annual-7", section="risk_factors", target="AI legislation changes.", previous="", following="")
     def reply(req, timeout):
         payload = json.loads(req.data)
@@ -220,7 +220,7 @@ def test_quote_retry_retains_prior_category_constraint(tmp_path, monkeypatch):
     monkeypatch.setattr("symsub.ollama_pilot.urlopen", reply)
     result = classify_local(row, tmp_path / "attempt-3", "Same rules", "local:8b",
                             "Evidence is not a nonempty verbatim substring of TARGET", model_info={})
-    assert result["category"] == "external_ai"
+    assert result["category"] == "ai_mention"
 
 
 def test_literal_choices_ground_quotes_and_keep_prior_exact_long_excerpts(tmp_path):
@@ -267,3 +267,14 @@ def test_other_providers_use_their_endpoint_and_key(tmp_path, monkeypatch):
     assert m_url == "https://api.meta.ai/v1/chat/completions" and m_payload["model"] == "muse-ember-1.1"
     run = json.loads((tmp_path / "o" / "run.json").read_text())
     assert run["provider"] == "openai" and run["endpoint"] == o_url
+
+
+def test_checklist_requires_new_names_but_rereads_pre_rename_output():
+    row = {"passage_id": "x", "target": "AI legislation changes."}
+    old = {**external_label("P1"), "category": "external_ai"}
+    assert parse_labels(json.dumps({"labels": [old]}), [row])[0]["category"] == "external_ai"
+    with pytest.raises(ValueError, match="non-claim"):
+        parse_labels(json.dumps({"labels": [old]}), [row], "checklist")
+    old_claim = {**own_label(), "category": "own_ai"}
+    row = {"passage_id": "x", "target": "The Company uses AI."}
+    assert parse_labels(json.dumps({"labels": [old_claim]}), [row])[0]["substance"] == "symbolic"
