@@ -87,7 +87,7 @@ uv run python -m symsub.pilot_batch "$PILOT/12-firm-fy2022-25/input/passages.csv
   --model nvidia/nemotron-3.5-super-vl:free --gateway-profile reasoning-stream --authenticated --workers 3
 ```
 
-`.env` 放自己的 `KILO_API_KEY`。Kilo 免費模型每小時約 200 次請求，同一個 IP 上的所有免費模型共用；推理版 Nemotron 平均每段約 1.35 次請求，被截斷時會自動放寬輸出上限重試。中斷後用同一指令續跑。
+`.env` 放自己的 `KILO_API_KEY`。其他相容 chat completions 的服務用 `--provider meta`（讀 `META_API_KEY`，例如 `--model muse-ember-1.1`）或 `--provider openai`（讀 `OPENAI_API_KEY`）；每次請求的 `run.json` 記下 provider 與 endpoint。Kilo 免費模型每小時約 200 次請求，同一個 IP 上的所有免費模型共用；推理版 Nemotron 平均每段約 1.35 次請求，被截斷時會自動放寬輸出上限重試。中斷後用同一指令續跑。
 
 ### 輸入與評估
 

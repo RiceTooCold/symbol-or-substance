@@ -58,7 +58,7 @@ def test_batch_resumes_without_resending_cached_or_reused_passages(tmp_path, mon
     (old_run / "labels.json").write_text(json.dumps([annotation(i) for i in ("a", "b")]))
     sent = []
 
-    def model(row, folder, rules, name, correction, *, api_key=None, gateway_profile=None, schema=None):
+    def model(row, folder, rules, name, correction, *, api_key=None, gateway_profile=None, schema=None, **kw):
         assert schema == "checklist"
         sent.append(row["passage_id"])
         folder.mkdir()

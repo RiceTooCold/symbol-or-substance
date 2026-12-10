@@ -239,3 +239,30 @@ def test_checklist_quotes_match_across_curly_and_straight_apostrophes():
     row = {"passage_id": "x", "target": "The Company\u2019s Falcon platform\u2019s AI algorithms detect threats."}
     label = {**own_label(named_system="Falcon platform's AI"), "evidence": "Company's Falcon platform"}
     assert parse_labels(json.dumps({"labels": [label]}), [row])[0]["substance"] == "substantive"
+
+
+def test_other_providers_use_their_endpoint_and_key(tmp_path, monkeypatch):
+    import io
+
+    from symsub import classify
+
+    row = {"passage_id": "p", "section": "other", "previous": "", "target": "AI legislation changes.", "following": ""}
+    seen = []
+
+    def fake_urlopen(request, timeout):
+        payload = json.loads(request.data)
+        seen.append((request.full_url, request.unredirected_hdrs.get("Authorization"), payload))
+        reply = {"choices": [{"message": {"content": json.dumps({"labels": [external_label("P1")]})},
+                              "finish_reason": "stop"}]}
+        return io.BytesIO(json.dumps(reply).encode())
+
+    monkeypatch.setattr(classify, "urlopen", fake_urlopen)
+    classify.classify_one(row, tmp_path / "o", "rules", "some-model", api_key="k", provider="openai")
+    classify.classify_one(row, tmp_path / "m", "rules", "muse-ember-1.1", api_key="k", provider="meta")
+    (o_url, o_auth, o_payload), (m_url, _, m_payload) = seen
+    assert o_url == "https://api.openai.com/v1/chat/completions" and o_auth == "Bearer k"
+    assert "max_tokens" not in o_payload and o_payload["max_completion_tokens"] == 7000
+    assert "reasoning" not in o_payload and "reasoning" not in m_payload
+    assert m_url == "https://api.meta.ai/v1/chat/completions" and m_payload["model"] == "muse-ember-1.1"
+    run = json.loads((tmp_path / "o" / "run.json").read_text())
+    assert run["provider"] == "openai" and run["endpoint"] == o_url
