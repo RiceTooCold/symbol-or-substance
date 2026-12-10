@@ -63,7 +63,15 @@ flowchart TD
 
 **Definition.** The AI in `TARGET` belongs to the Company: AI it uses, sells, builds, invests in or governs, or risk that arises from AI it uses, offers or relies on.
 
-**Attribution test.** `TARGET` is own AI only if the Company (we, our, the Company, its employees or its products) is the actor of an AI activity verb: use, deploy, adopt, incorporate, offer, sell, build, develop, train, acquire, invest in, hire or train staff for, oversee or govern. The verb may be planned or conditional ("we plan to use", "to the extent we use", "if we fail to adopt", "our ability to adopt AI"): these are own AI, and `status` handles how real they are. Being affected by, competing with, keeping pace with, responding to or being regulated by AI that the Company is not stated to use or offer is not own AI ("we may not keep pace with developments in AI", "AI could disrupt our industry", "the development and use of AI may harm us"). The Company may be named directly or through a pronoun that `CONTEXT` resolves.
+**Attribution test.** `TARGET` is own AI only if the Company (we, our, the Company, its employees or its products) is the actor of an AI activity verb: use, deploy, adopt, incorporate, offer, sell, build, develop, train, acquire, invest in, hire or train staff for, oversee or govern. `TARGET` must claim that the Company is doing, has done or plans to do that activity. Wording that claims no activity is not own AI: hypothetical, conditional, ability, failure, mere possibility or negation ("if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI", "we may deploy AI", "the potential incorporation of AI", "we do not use AI"). Being affected by, competing with, keeping pace with, responding to or being regulated by AI that the Company is not stated to use or offer is not own AI ("we may not keep pace with developments in AI", "AI could disrupt our industry", "the development and use of AI may harm us"). The Company may be named directly or through a pronoun that `CONTEXT` resolves.
+
+| Wording | Label |
+|---|---|
+| "we use AI to...", "our AI models may contain errors" | `own_ai`, `in_use` |
+| "we plan to / will / intend to deploy AI", "we are developing" | `own_ai`, `plan` |
+| "if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI" | `external_ai` |
+| "we may not keep pace with AI", "we do not use AI" | `external_ai` |
+| "the potential incorporation of AI", "we may deploy AI" (possible, not intended) | `external_ai` |
 
 **Vendor AI.** Decide by who operates the AI, not who built it.
 - The Company operates or relies on a vendor's AI model, tool or service as part of its own products or operations ("we rolled out a third-party coding assistant to our engineers", "our AI features depend on third-party model providers"): own AI. Risk that this vendor AI fails, errs, changes terms or becomes unavailable is own AI, `content_type` `risk`.
@@ -76,7 +84,7 @@ flowchart TD
 - An AI acquisition or investment that the Company announces or completes is own AI (`investment_strategy`). The target's or investee's own AI becomes the Company's only once the Company owns, uses or sells it.
 - Risk counts when it arises from AI the Company uses, offers or relies on, including vendor AI under the rule above: errors in its AI products, liability from its AI use, compliance obligations triggered by its AI, failure of AI it relies on.
 - Regulation is own AI only when `TARGET` ties it to the Company's own AI use or offering. A law that applies to the Company generally is `external_ai`.
-- Statements of intent ("we plan to use AI") are own AI; Q3 and `status` handle how concrete they are.
+- Statements of intent ("we plan to use AI", "we will deploy") are own AI; Q3 and `status` handle how concrete they are. "May" or "potential" alone is possibility, not intent.
 
 **Negative clarification.**
 - AI used by customers, suppliers, competitors or the industry, when the Company's own offering is not AI.
@@ -84,6 +92,7 @@ flowchart TD
 - AI regulation or AI trends in general, without the Company's own AI as the subject.
 - An affiliate's, partner's or investee's AI products, when `TARGET` is about those products rather than the Company's transaction, and the Company does not use or sell them.
 - Statements that the Company does not use or offer AI ("we do not currently use AI in our products"). They disclose no AI activity, so they stay out of Q.
+- Hypothetical, conditional, ability, failure or possibility wording that claims no AI activity ("if we fail to adopt AI", "our ability to adopt AI", "to the extent we use AI, we may face claims", "we may deploy AI"). Like a negation, it discloses no activity.
 - AI used by attackers or other bad actors (AI-generated phishing, deepfakes).
 - A person's AI expertise or past AI roles, as in director and officer biographies, unless `TARGET` says the person is responsible for AI at the Company.
 - Competition for AI talent in the labor market ("we compete for employees with AI skills"), unless `TARGET` says what the Company itself is hiring or training.
@@ -217,8 +226,8 @@ Consider only statements about the Company's own AI, and do not weigh which topi
 Apply in order:
 1. `content_type` `governance`: always `not_stated`; status describes AI activity, not oversight.
 2. `in_use` if `TARGET` treats the Company's AI as already existing: "we use", "we incorporate", "our AI models", "our AI offerings", "[product] uses AI". This holds inside risk sentences: "our use of AI may expose us to..." and "our AI models may contain errors" are `in_use`.
-3. `plan` if the AI activity itself is future, intended or possible: "we plan", "we will", "we intend to use", "we may deploy", "we are developing", "the potential incorporation of AI". Modal words that describe only consequences ("could harm", "may expose") do not make it `plan`.
-4. `not_stated` only for conditional or hypothetical wording that neither asserts nor plans use: "to the extent we use AI, we may face claims", "our ability to adopt AI", "if we fail to adopt AI".
+3. `plan` if the AI activity itself is future or intended: "we plan", "we will", "we intend to use", "we are developing". Modal words that describe only consequences ("could harm", "may expose") do not make it `plan`.
+4. `not_stated` when `TARGET` claims an AI activity but does not say how far along it is. (Conditional or hypothetical wording is not own AI; see Q2.)
 5. For a transaction or spending (`investment_strategy`): completed is `in_use`; announced, signed but not closed, or budgeted is `plan`.
 6. If several stages appear, take the most advanced one stated: `in_use`, then `pilot`, then `plan`.
 
