@@ -1,6 +1,7 @@
 import pandas as pd
+import pytest
 
-from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates, assign_ring
+from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates, assign_ring, assign_no_sic
 
 
 def row(adsh, cik, form, filed, afs="1-LAF"):
@@ -66,5 +67,25 @@ def test_assign_ring():
     assert assign_ring("6021", "64-66") == (1, "oecd_sector")  # finance: high
     assert assign_ring("2834", "21") == (2, "oecd_sector")  # pharma: medium-low
     assert assign_ring("7011", "16-18; 58-60") == (1, "candidates_same_ring")
-    assert assign_ring("6798", "64-66; 68") == (None, "pending")  # finance vs real estate
+    assert assign_ring("6798", "64-66; 68") == (2, "primary_sector")  # REITs: real estate
+    assert assign_ring("7389", "10-12; 62-63; 77-82") == (1, "primary_sector")
+    assert assign_ring("6799", "64-66; 68") == (None, "pending")  # spans rings, no primary sector
     assert assign_ring("9999", None) == (None, "no_sector")
+    with pytest.raises(ValueError):
+        assign_ring("6798", "64-66; 49-53")  # primary sector must be a candidate
+
+
+def test_assign_no_sic():
+    cohort = pd.DataFrame(
+        {
+            "cik": ["1476765", "999", "1"],
+            "sic": [None, None, "6798"],
+            "oecd_sector": [None, None, None],
+            "ring": pd.array([None, None, 2], dtype="Int64"),
+            "ring_basis": ["no_sic", "no_sic", "primary_sector"],
+        }
+    )
+    out = assign_no_sic(cohort)
+    assert out.loc[0, ["oecd_sector", "ring", "ring_basis"]].tolist() == ["64-66", 1, "no_sic_sector"]
+    assert pd.isna(out.loc[1, "ring"]) and out.loc[1, "ring_basis"] == "no_sic"  # not listed: stays blank
+    assert out.loc[2, "ring_basis"] == "primary_sector"  # firms with a SIC untouched
