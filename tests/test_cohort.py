@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates, assign_ring
 
@@ -66,5 +67,9 @@ def test_assign_ring():
     assert assign_ring("6021", "64-66") == (1, "oecd_sector")  # finance: high
     assert assign_ring("2834", "21") == (2, "oecd_sector")  # pharma: medium-low
     assert assign_ring("7011", "16-18; 58-60") == (1, "candidates_same_ring")
-    assert assign_ring("6798", "64-66; 68") == (None, "pending")  # finance vs real estate
+    assert assign_ring("6798", "64-66; 68") == (2, "primary_sector")  # REITs: real estate
+    assert assign_ring("7389", "10-12; 62-63; 77-82") == (1, "primary_sector")
+    assert assign_ring("6799", "64-66; 68") == (None, "pending")  # spans rings, no primary sector
     assert assign_ring("9999", None) == (None, "no_sector")
+    with pytest.raises(ValueError):
+        assign_ring("6798", "64-66; 49-53")  # primary sector must be a candidate
