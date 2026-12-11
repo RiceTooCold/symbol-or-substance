@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates, assign_ring
+from symsub.cohort import _naics_piece, _sic_piece, base_reports, keep_core, parent_candidates, assign_ring, assign_no_sic
 
 
 def row(adsh, cik, form, filed, afs="1-LAF"):
@@ -73,3 +73,19 @@ def test_assign_ring():
     assert assign_ring("9999", None) == (None, "no_sector")
     with pytest.raises(ValueError):
         assign_ring("6798", "64-66; 49-53")  # primary sector must be a candidate
+
+
+def test_assign_no_sic():
+    cohort = pd.DataFrame(
+        {
+            "cik": ["1476765", "999", "1"],
+            "sic": [None, None, "6798"],
+            "oecd_sector": [None, None, None],
+            "ring": pd.array([None, None, 2], dtype="Int64"),
+            "ring_basis": ["no_sic", "no_sic", "primary_sector"],
+        }
+    )
+    out = assign_no_sic(cohort)
+    assert out.loc[0, ["oecd_sector", "ring", "ring_basis"]].tolist() == ["64-66", 1, "no_sic_sector"]
+    assert pd.isna(out.loc[1, "ring"]) and out.loc[1, "ring_basis"] == "no_sic"  # not listed: stays blank
+    assert out.loc[2, "ring_basis"] == "primary_sector"  # firms with a SIC untouched

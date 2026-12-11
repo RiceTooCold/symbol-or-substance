@@ -123,6 +123,12 @@ PRIMARY_SECTOR = {
     "8200": "85",     # educational services
 }
 
+# Firms filed without a SIC code: CIK -> OECD sector, from the business the
+# annual report describes. See DECISIONS.md.
+NO_SIC_SECTOR = {
+    "1476765": "64-66",  # Golub Capital BDC: business development company
+}
+
 # Calvino et al. (2018), Table 3, "global" indicator, quartile for 2013-15.
 # ISIC Rev.4 division range -> (sector, digital intensity).
 OECD_SECTORS = {
@@ -338,6 +344,17 @@ def assign_ring(sic: str, candidates: str | None) -> tuple[int | None, str]:
     return OUTER_RING[OECD_SECTORS[primary][1]], "primary_sector"
 
 
+def assign_no_sic(cohort: pd.DataFrame) -> pd.DataFrame:
+    """Give firms without a SIC the sector listed in NO_SIC_SECTOR, and its ring."""
+    cohort = cohort.copy()
+    hit = cohort["sic"].isna() & cohort["cik"].isin(NO_SIC_SECTOR)
+    sector = cohort.loc[hit, "cik"].map(NO_SIC_SECTOR)
+    cohort.loc[hit, "oecd_sector"] = sector
+    cohort.loc[hit, "ring"] = sector.map(lambda k: OUTER_RING[OECD_SECTORS[k][1]])
+    cohort.loc[hit, "ring_basis"] = "no_sic_sector"
+    return cohort
+
+
 def _status_counts(table: pd.DataFrame, cohort: pd.DataFrame) -> pd.DataFrame:
     firms = cohort["sic"].map(table.set_index("sic")["status"]).fillna("no_sic").value_counts()
     codes = table["status"].value_counts()
@@ -363,6 +380,7 @@ def main() -> None:
     table["ring_basis"] = [b for _, b in rings]
     cohort = cohort.merge(table[["sic", "oecd_sector", "ring", "ring_basis"]], on="sic", how="left")
     cohort["ring_basis"] = cohort["ring_basis"].fillna("no_sic")
+    cohort = assign_no_sic(cohort)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     filers.to_csv(OUT_DIR / "filers_2022.csv", index=False)
