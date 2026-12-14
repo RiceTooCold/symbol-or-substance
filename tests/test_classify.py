@@ -278,3 +278,47 @@ def test_checklist_requires_new_names_but_rereads_pre_rename_output():
     old_claim = {**own_label(), "category": "own_ai"}
     row = {"passage_id": "x", "target": "The Company uses AI."}
     assert parse_labels(json.dumps({"labels": [old_claim]}), [row])[0]["substance"] == "symbolic"
+
+
+def test_llamacpp_sends_the_same_prompt_with_thinking_and_reads_openai_usage(tmp_path, monkeypatch):
+    import io
+    from symsub import ollama_pilot
+    from symsub.classify import passage_messages
+
+    row = {"passage_id": "p-9", "section": "other", "previous": "", "target": "AI legislation affects competitors.",
+           "following": ""}
+    def reply(req, timeout):
+        assert req.full_url == "http://127.0.0.1:8080/v1/chat/completions" and timeout >= 1800
+        payload = json.loads(req.data)
+        assert payload["messages"] == passage_messages(row, "English codebook")
+        assert payload["chat_template_kwargs"] == {"enable_thinking": True} and payload["max_tokens"] == 16384
+        assert payload["response_format"]["json_schema"]["schema"]["properties"]["labels"]
+        return io.BytesIO(json.dumps({
+            "id": "chatcmpl-1", "model": "served.gguf",
+            "choices": [{"finish_reason": "stop", "message": {"content": json.dumps({"labels": [external_label("P1")]})}}],
+            "usage": {"prompt_tokens": 900, "completion_tokens": 300},
+        }).encode())
+
+    monkeypatch.setattr(ollama_pilot, "urlopen", reply)
+    local = {"backend": "llamacpp", "think": True, "num_ctx": 24576, "num_predict": 16384}
+    label = ollama_pilot.classify_local(row, tmp_path / "a", "English codebook", "local:35b",
+                                        model_info={"llamacpp_model": "q.gguf"}, local=local)
+    receipt = json.loads((tmp_path / "a" / "run.json").read_text())
+    assert label["passage_id"] == "p-9" and receipt["usage"]["total_tokens"] == 1200
+    assert receipt["endpoint"].endswith("/v1/chat/completions") and receipt["llamacpp_model"] == "q.gguf"
+
+
+def test_llamacpp_context_overflow_is_a_passage_error_not_a_service_error(tmp_path, monkeypatch):
+    import io
+    import pytest
+    from urllib.error import HTTPError
+    from symsub import ollama_pilot
+
+    def reply(req, timeout):
+        body = io.BytesIO(b'{"error":{"code":400,"message":"the request exceeds the available context size"}}')
+        raise HTTPError(req.full_url, 400, "Bad Request", {}, body)
+
+    monkeypatch.setattr(ollama_pilot, "urlopen", reply)
+    row = {"passage_id": "long", "section": "other", "previous": "", "target": "AI " * 10, "following": ""}
+    with pytest.raises(ValueError, match="context limit"):
+        ollama_pilot.classify_local(row, tmp_path / "a", "rules", "m", model_info={}, local={"backend": "llamacpp"})

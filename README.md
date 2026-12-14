@@ -115,3 +115,16 @@ uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/muse-v7" -
 ```
 
 Meta 的 Muse 上限是每分鐘 150 次請求；`--max-requests-per-minute` 讓請求平均送出，避免瞬間超量被要求等 60 秒。斷網時所有 worker 暫停後重試；中斷後用同一指令續跑。
+
+### 地端模型（llama.cpp）
+
+Ollama 抓不了分片的 GGUF，也不能讓匯入的模型推理，所以 Qwen4 改用 llama.cpp 的 `llama-server`。`--num-ctx` 要等於伺服器每個 slot 的 context（`-c` 除以 `-np`），超過的段落會記為輸入錯誤、留待處理，不會讓整批停下。之後可用較大的 context、較少的 slot 補跑同一個輸出資料夾。
+
+```sh
+llama-server -m <第一個分片>.gguf --jinja -ngl 99 -c 294912 -np 12 --port 8080
+uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/qwen4-think-v7" --ids "$FULL/ids-max20k.txt" \
+  --ollama --local-backend llamacpp --model qwen4-35b-a3b-ud-iq4_xs --think true --num-ctx 24576 --num-predict 16384 \
+  --codebook codebook/codebook.md --workers 12
+```
+
+RTX 5090（32 GB）上 12 個 slot、每個 24k context 約用 29.6 GB，再多就會溢出到系統記憶體。推理會多花時間，但不推理的地端模型 κ 只有 0.57–0.68（見 `DECISIONS.md`）。
