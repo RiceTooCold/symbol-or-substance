@@ -63,6 +63,9 @@ def read_ids(path):
     return ids
 
 
+RERUN_SETTINGS = {"local_num_ctx", "local_num_predict", "local_url"}
+
+
 def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=None, *, api_key=None, ollama=False,
         gateway_profile=None, schema="checklist", ids=None, provider="kilo", max_requests_per_minute=None,
         local=None):
@@ -110,7 +113,8 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
             existing.setdefault("gateway_profile", resolve_gateway_profile(model))
         existing.setdefault("label_schema", "legacy")  # runs from before the schema option
         existing_local = bool(existing.get("ollama_digest") or existing.get("llamacpp_model"))
-        if existing_local != ollama or any(existing.get(k) != v for k, v in settings.items()):
+        # A larger context or output limit may finish passages that failed; each attempt's request.json records it.
+        if existing_local != ollama or any(existing.get(k) != v for k, v in settings.items() if k not in RERUN_SETTINGS):
             raise ValueError("This run was created with different inputs, model or codebook")
     else:
         save_json(meta, {**settings, "started_utc": datetime.now(timezone.utc).isoformat()})
