@@ -76,6 +76,59 @@ RING0_SIC = {
 }
 OUTER_RING = {"High": 1, "Medium-high": 1, "Medium-low": 2, "Low": 2}
 
+# SIC codes whose candidate sectors span rings 1 and 2: the candidate that the
+# SIC title's primary activity maps to. Decided per code, never per firm, before
+# any results by ring were seen. See DECISIONS.md.
+PRIMARY_SECTOR = {
+    "0700": "01-03",  # agricultural services
+    "1700": "41-43",  # construction, special trade contractors
+    "2300": "13-15",  # apparel
+    "2400": "16-18",  # lumber and wood products
+    "2611": "16-18",  # pulp mills
+    "2621": "16-18",  # paper mills
+    "3310": "24-25",  # steel works, blast furnaces, rolling mills
+    "3350": "24-25",  # rolling, drawing, extruding of nonferrous metals
+    "3357": "27",     # drawing and insulating of nonferrous wire
+    "3390": "24-25",  # miscellaneous primary metal products
+    "3430": "28",     # heating equipment and plumbing fixtures
+    "3440": "24-25",  # fabricated structural metal products
+    "3443": "24-25",  # fabricated plate work (boiler shops)
+    "3490": "24-25",  # miscellaneous fabricated metal products
+    "3540": "28",     # metalworking machinery
+    "3590": "28",     # miscellaneous industrial and commercial machinery
+    "3990": "31-33",  # miscellaneous manufacturing industries
+    "4400": "49-53",  # water transportation
+    "4581": "49-53",  # airports, flying fields, terminal services
+    "4700": "49-53",  # transportation services
+    "4900": "35",     # electric, gas and sanitary services
+    "4955": "36-39",  # hazardous waste management
+    "4991": "35",     # cogeneration services
+    "5140": "45-47",  # wholesale, groceries
+    "5600": "45-47",  # apparel and accessory stores
+    "5700": "45-47",  # home furniture and furnishings stores
+    "5810": "55-56",  # eating and drinking places
+    "5812": "55-56",  # eating places
+    "6500": "68",     # real estate
+    "6770": "64-66",  # blank checks
+    "6795": "77-82",  # mineral royalty traders (lessors of nonfinancial intangibles)
+    "6798": "68",     # real estate investment trusts
+    "7350": "77-82",  # miscellaneous equipment rental and leasing
+    "7380": "77-82",  # miscellaneous business services
+    "7389": "77-82",  # business services, n.e.c.
+    "7500": "45-47",  # automotive repair, services and parking
+    "7900": "90-93",  # amusement and recreation services
+    "7990": "90-93",  # miscellaneous amusement and recreation
+    "7997": "90-93",  # membership sports and recreation clubs
+    "8000": "86",     # health services
+    "8200": "85",     # educational services
+}
+
+# Firms filed without a SIC code: CIK -> OECD sector, from the business the
+# annual report describes. See DECISIONS.md.
+NO_SIC_SECTOR = {
+    "1476765": "64-66",  # Golub Capital BDC: business development company
+}
+
 # Calvino et al. (2018), Table 3, "global" indicator, quartile for 2013-15.
 # ISIC Rev.4 division range -> (sector, digital intensity).
 OECD_SECTORS = {
@@ -272,16 +325,34 @@ def sector_table(sics: pd.Series, pairs: pd.DataFrame) -> pd.DataFrame:
 
 
 def assign_ring(sic: str, candidates: str | None) -> tuple[int | None, str]:
-    """Ring and the basis for it; None while the candidate sectors span rings 1 and 2."""
+    """Ring and the basis for it; None while the candidate sectors span rings 1 and 2
+    and the SIC has no primary sector."""
     if sic in RING0_SIC:
         return 0, "ring0_list"
     if not isinstance(candidates, str):
         return None, "no_sector"
-    rings = {OUTER_RING[OECD_SECTORS[k][1]] for k in candidates.split("; ")}
+    sectors = candidates.split("; ")
+    rings = {OUTER_RING[OECD_SECTORS[k][1]] for k in sectors}
     if len(rings) == 1:
-        basis = "oecd_sector" if ";" not in candidates else "candidates_same_ring"
+        basis = "oecd_sector" if len(sectors) == 1 else "candidates_same_ring"
         return rings.pop(), basis
-    return None, "pending"
+    primary = PRIMARY_SECTOR.get(sic)
+    if primary is None:
+        return None, "pending"
+    if primary not in sectors:
+        raise ValueError(f"primary sector {primary} for SIC {sic} is not among its candidates {candidates}")
+    return OUTER_RING[OECD_SECTORS[primary][1]], "primary_sector"
+
+
+def assign_no_sic(cohort: pd.DataFrame) -> pd.DataFrame:
+    """Give firms without a SIC the sector listed in NO_SIC_SECTOR, and its ring."""
+    cohort = cohort.copy()
+    hit = cohort["sic"].isna() & cohort["cik"].isin(NO_SIC_SECTOR)
+    sector = cohort.loc[hit, "cik"].map(NO_SIC_SECTOR)
+    cohort.loc[hit, "oecd_sector"] = sector
+    cohort.loc[hit, "ring"] = sector.map(lambda k: OUTER_RING[OECD_SECTORS[k][1]])
+    cohort.loc[hit, "ring_basis"] = "no_sic_sector"
+    return cohort
 
 
 def _status_counts(table: pd.DataFrame, cohort: pd.DataFrame) -> pd.DataFrame:
@@ -309,6 +380,7 @@ def main() -> None:
     table["ring_basis"] = [b for _, b in rings]
     cohort = cohort.merge(table[["sic", "oecd_sector", "ring", "ring_basis"]], on="sic", how="left")
     cohort["ring_basis"] = cohort["ring_basis"].fillna("no_sic")
+    cohort = assign_no_sic(cohort)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     filers.to_csv(OUT_DIR / "filers_2022.csv", index=False)
