@@ -2,8 +2,10 @@
 
 Q is the substantive share of a report's AI claims (substantive / (substantive + symbolic)), defined
 only for reports with at least one AI claim. Ring-year means weight each firm-year equally, as the
-proposal specifies, rather than pooling all paragraphs in a ring. The all-years column averages every
-firm-year with a claim.
+proposal specifies, rather than pooling all paragraphs in a ring. Two all-years summaries: "all"
+averages every firm-year with a claim; "all_year_balanced" averages the four yearly means, so that a
+ring whose claims cluster in later, lower-Q years is not pulled down by that timing alone (added after
+the first results; see DECISIONS.md).
 
 Uncertainty: 95% percentile intervals from resampling firms (with all their years) with replacement
 within each ring; ring gaps use independent draws per ring.
@@ -15,6 +17,9 @@ Variants (DECISIONS.md):
   swap_contested_codes     the SIC codes whose firms differ from their sector's main activity
                            (4700, 3490, 7389, 7380, 3430, 6795) moved to the other of rings 1 and 2
   10k_only                 firms whose FY2022-FY2025 reports are all 10-K or 10-KT
+  no_risk_factors          Q from claims outside the risk-factor section, the section adjustment the
+                           proposal asks H2 to share with H1
+  min_3_claims             only reports with at least three AI claims, where Q is not forced to 0 or 1
   labels_luna, labels_muse, labels_qwen4
                            Q from a single model's labels instead of the label in the panel
 
@@ -46,7 +51,7 @@ PANEL_DIR = Path("data/panel")
 OUT_DIR = Path("data/analysis/h2")
 RINGS = ["0", "1", "2"]
 FYS = list(range(2022, 2026))
-PERIODS = [*FYS, "all"]
+PERIODS = [*FYS, "all", "all_year_balanced"]
 MODELS = ["luna", "muse", "qwen4"]
 CONTESTED_SIC = ["4700", "3490", "7389", "7380", "3430", "6795"]
 CONTENT_TYPES = ["product", "internal_process", "investment_strategy", "governance", "risk"]
@@ -112,12 +117,14 @@ def ring_means(rows: pd.DataFrame, reps: int, rng: np.random.Generator) -> tuple
             warnings.simplefilter("ignore", RuntimeWarning)  # a draw can have no firm with a claim that FY
             by_year = np.nanmean(sample, axis=1)
             overall = np.nansum(sample, axis=(1, 2)) / np.sum(~np.isnan(sample), axis=(1, 2))
-        boot = np.column_stack([by_year, overall])  # reps x periods
+            balanced = np.nanmean(by_year, axis=1)
+        boot = np.column_stack([by_year, overall, balanced])  # reps x periods
         draws[ring] = boot
         with np.errstate(invalid="ignore"):
-            point = [*np.nanmean(q, axis=0), np.nanmean(q)]
-        n_firm_years = [*np.sum(~np.isnan(q), axis=0), np.sum(~np.isnan(q))]
-        n_firms = [*np.sum(~np.isnan(q), axis=0), len(q)]
+            yearly = np.nanmean(q, axis=0)
+            point = [*yearly, np.nanmean(q), np.nanmean(yearly)]
+        n_firm_years = [*np.sum(~np.isnan(q), axis=0), *[np.sum(~np.isnan(q))] * 2]
+        n_firms = [*np.sum(~np.isnan(q), axis=0), len(q), len(q)]
         lo, hi = np.nanpercentile(boot, [2.5, 97.5], axis=0)
         for i, period in enumerate(PERIODS):
             out.append({"ring": ring, "fy": period, "mean_q": point[i], "ci_low": lo[i], "ci_high": hi[i],
@@ -147,7 +154,7 @@ def estimate(rows: pd.DataFrame, reps: int) -> tuple[pd.DataFrame, pd.DataFrame]
 def plot(main: pd.DataFrame, content: pd.DataFrame, path: Path) -> None:
     fig, (left, right) = plt.subplots(1, 2, figsize=(13, 4.5), gridspec_kw={"width_ratios": [1, 1.4]})
     for ring in RINGS:
-        t = main[(main["ring"] == ring) & (main["fy"] != "all")]
+        t = main[(main["ring"] == ring) & main["fy"].isin(FYS)]
         fy = t["fy"].astype(int)
         left.plot(fy, t["mean_q"], marker="o", label=f"Ring {ring}")
         left.fill_between(fy, t["ci_low"], t["ci_high"], alpha=0.2)
@@ -192,12 +199,17 @@ def main() -> None:
     mention = firm_year[["cik", "fy", "ring"]].assign(q=firm_year["q_mention_as_symbolic"])
     dropped_rows, dropped = drop_top_sic2(base, firms)
     forms = firm_year.groupby("cik")["form"].agg(lambda f: set(f) <= {"10-K", "10-KT"})
+    sections = breakdown[(breakdown["breakdown"] == "section") & (breakdown["value"] != "risk_factors")]
+    sums = sections.groupby(["cik", "fy", "ring"])[["n_substantive", "n_claim"]].sum().reset_index()
+    no_risk = sums.assign(q=sums["n_substantive"] / sums["n_claim"].where(sums["n_claim"] > 0))
     variants = {
         "main": base,
         "mention_as_symbolic": mention,
         "drop_top_sic2": dropped_rows,
         "swap_contested_codes": swap_contested(base, firms),
         "10k_only": base[base["cik"].isin(forms[forms].index)],
+        "no_risk_factors": no_risk[["cik", "fy", "ring", "q"]],
+        "min_3_claims": base[firm_year["n_claim"] >= 3],
         **{f"labels_{m}": model_rows(passages, firm_year, m) for m in MODELS},
     }
 
@@ -236,9 +248,11 @@ def main() -> None:
     plot(table[table["variant"] == "main"], content, OUT_DIR / "h2_q_by_ring.png")
 
     print(f"labels: {sources[0]}; largest SIC2 dropped per ring: {dropped}")
-    allyears = table[table["fy"] == "all"].pivot(index="variant", columns="ring", values="mean_q")
-    print("\nmean Q, all years, by variant")
-    print(allyears.loc[list(variants)].round(3))
+    for period in ["all", "all_year_balanced"]:
+        allyears = gap[gap["fy"] == period].pivot(index="variant", columns="comparison", values="gap")
+        lows = gap[gap["fy"] == period].pivot(index="variant", columns="comparison", values="ci_low")
+        print(f"\nring gap in mean Q ({period}), by variant: gap and lower 95% bound")
+        print(allyears.join(lows.add_suffix(" ci_low")).loc[list(variants)].round(3))
     print(f"\nwrote {OUT_DIR}/q_by_ring.csv, ring_gaps.csv, paragraph_counts.csv, content_type.csv, h2_q_by_ring.png")
 
 
