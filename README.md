@@ -96,3 +96,31 @@ uv run python -m symsub.pilot_batch "$PILOT/12-firm-fy2022-25/input/passages.csv
 - 這 504 段用於試作及描述模型間分歧，其中 169 段曾用於修訂 codebook。建立人工評估集時，優先從非試作公司分層抽樣。如須從試作公司抽樣，先取得 codebook 組的校準段落 ID 並排除。兩人各自盲標，計算信度後裁決，以裁決結果衡量各模型準確度。
 - `passage_labels.csv` 的 `accepted_attempt`、`retry_count` 記錄原始標註用了幾次請求，包括沿用舊標註的段落。`retry_changed_messages`、`retry_changed_schema` 記錄最後一次與第一次送出的提示詞或輸出格式是否改變。精確設定與逐次錯誤見各批次的 `request.json`、`run.json` 和 `error.json`。失敗或尚未取得的段落保留待處理狀態。
 - 試作包含 Kilo 的免費 Nemotron（要求關閉推理、使用 JSON 物件）與本機 Ollama 的 Gemma 4 12B、Granite 4.2 8B（關閉推理、seed 42、JSON schema）。Flint 的預覽樣本使用串流推理，未填入其他模型的結果。Gateway 可選 `--gateway-profile no-reasoning` 或 `reasoning-stream`，有帳號時以 `--authenticated` 讀取 `KILO_API_KEY`。研究全量的模型、供應商與成本估計待組內定案。
+
+## firm-year panel
+
+讀全量三個模型的標籤（`data/classification/full/` 下的 `luna-v7`、`muse-v7`、`qwen4-think-v7`）、全量的 `passage_filings.csv` 和 `data/cohort/cohort.csv`，寫出 `data/panel/`：
+
+```sh
+uv run python -m symsub.panel                  # 三模型多數決（預設）
+uv run python -m symsub.panel --labels luna    # 只用單一模型，做穩健性比較
+```
+
+- `passage_labels.csv`：逐段的章節、三個模型的主標籤與內容類型，以及實際採用的標籤與內容類型。
+- `firm_year.csv`：FY2022–FY2025 每份年報一列，各標籤段數、`n_no_majority`（三個模型都不同）、`n_excluded`（超過 20,000 字元沒送模型）、實質占比 `q`（實質 ÷ 實質加象徵，沒有 AI 主張時留空）與把 AI 提及算成象徵的 `q_mention_as_symbolic`。
+- `firm_year_breakdown.csv`：同樣的段數與 `q`，依章節（全部段落）和內容類型（只算實質與象徵）拆開；長表格式，`breakdown` 是 `section` 或 `content_type`，`value` 是章節或內容類型名稱，只列出至少有一段的組合，沒有那一列代表 0。
+- `firms.csv`：名單上每家公司一列，圈別與首次出現的 FY。`first_keyword_fy` 用 FY2019–FY2025 的關鍵字命中；`first_claim_fy`、`first_symbolic_fy`、`first_substantive_fy` 只看 FY2022–FY2025 的標籤，FY2022 以前就已揭露的公司會顯示 2022。
+
+標籤來源的決定見 `DECISIONS.md`。換來源會覆寫 `data/panel/`，各版要保留請另外存。
+
+## 假說分析
+
+讀 `data/panel/`，一個 script 出一組表或圖，寫到 `data/analysis/<假說>/`。換標籤來源時先重建 panel 再重跑；輸出的 `label_source` 欄記下用的是哪一版。
+
+```sh
+uv run python analysis/h1_diffusion.py    # H1：各圈首次揭露的累積比例
+uv run python analysis/h2_composition.py  # H2：各圈的實質占比 Q
+```
+
+- H1 的分母是名單上該圈的全部公司（含之後退出的）。標籤只有 FY2022–FY2025，FY2022 是基期盛行率，FY2023 起才算新出現；關鍵字曲線（FY2019 起）只作參考。信賴區間是在各圈內重抽公司 1,000 次的 95% 百分位區間。另有兩個版本：只看年報全是 10-K 的公司（`10k_only`）、只用風險因子章節以外的段落判斷首次出現（`no_risk_factors`）。
+- H2 的 Q 只算有 AI 主張的年報，各圈各年取公司-年等權平均，不把整圈段落合起來算；信賴區間在各圈內重抽公司（連同其各年）。穩健性版本：AI 提及算成象徵、各圈排除最大的 SIC 2 位數產業、主要活動有爭議的代碼換到另一圈、只看 10-K 的公司、改用單一模型的標籤。另附同一內容類型內的比較（補充，不是新假說）。
