@@ -119,3 +119,27 @@ uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/muse-v7" -
 Luna 用同一指令，改成 `--provider openai --model gpt-6-luna`，限速依自己帳號的上限調整。全量結果放 Drive 的 `data/classification/full/<模型>/`；切段結果在 `full/corpus/`，不蓋掉 `data/corpus/` 的試作版。Luna 有 13 段引文沒通過驗證，`labels-forced.csv` 仍收下最後一次的標籤並標出原因（見 `DECISIONS.md`）。
 
 Meta 的 Muse 上限是每分鐘 150 次請求；`--max-requests-per-minute` 讓請求平均送出，避免瞬間超量被要求等 60 秒。斷網時所有 worker 暫停後重試；中斷後用同一指令續跑。
+
+### 地端模型（llama.cpp）
+
+Ollama 抓不了分片的 GGUF，也不能讓匯入的模型推理，所以 Qwen4 改用 llama.cpp 的 `llama-server`。`--num-ctx` 要等於伺服器每個 slot 的 context（`-c` 除以 `-np`），超過的段落會記為輸入錯誤、留待處理，不會讓整批停下。之後可用較大的 context、較少的 slot 補跑同一個輸出資料夾。
+
+```sh
+llama-server -m <第一個分片>.gguf --jinja -ngl 99 -c 294912 -np 12 --port 8080
+uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/qwen4-think-v7" --ids "$FULL/ids-max20k.txt" \
+  --ollama --local-backend llamacpp --model qwen4-35b-a3b-ud-iq4_xs --think true --num-ctx 24576 --num-predict 16384 \
+  --codebook codebook/codebook.md --workers 12
+```
+
+RTX 5090（32 GB）上 12 個 slot、每個 24k context 約用 29.6 GB，再多就會溢出到系統記憶體。
+
+補跑時只有 `--num-ctx`、`--num-predict`、`--local-url` 可以跟原本不同，每次請求的輸出上限記在該次的 `request.json`，`run.json` 記最後一次執行的設定。Qwen4 全量有 15 段超過 24k，用 2 個 slot、每個 64k 補跑；1 段推理 10 次都用完 16,384 的輸出上限，再用 1 個 slot 補跑：
+
+```sh
+llama-server -m <第一個分片>.gguf --jinja -ngl 99 -c 65536 -np 1 --port 8080
+uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/qwen4-think-v7" --ids "$FULL/ids-max20k.txt" \
+  --ollama --local-backend llamacpp --model qwen4-35b-a3b-ud-iq4_xs --think true --num-ctx 65536 --num-predict 32768 \
+  --codebook codebook/codebook.md --workers 1
+```
+
+推理會多花時間，但不推理的地端模型 κ 只有 0.57–0.68（見 `DECISIONS.md`）。

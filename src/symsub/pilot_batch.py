@@ -1,7 +1,6 @@
 """Run a resumable pilot on the same blinded inputs, with bounded request concurrency."""
 
 import argparse
-import fcntl
 import hashlib
 import json
 import os
@@ -27,7 +26,21 @@ from .classify import (
     validate,
     write_review_csv,
 )
-from .ollama_pilot import classify_local, local_model_info
+from .ollama_pilot import LOCAL_DEFAULTS, classify_local, local_model_info
+
+try:
+    from fcntl import LOCK_EX, LOCK_NB, flock
+except ImportError:  # Windows
+    import msvcrt
+
+    LOCK_EX = LOCK_NB = 0
+
+    def flock(lock_file, _operation):
+        lock_file.seek(0)
+        try:
+            msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError as exc:
+            raise BlockingIOError(str(exc)) from exc
 
 
 def read_json(path):
@@ -50,8 +63,12 @@ def read_ids(path):
     return ids
 
 
+RERUN_SETTINGS = {"local_num_ctx", "local_num_predict", "local_url"}
+
+
 def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=None, *, api_key=None, ollama=False,
-        gateway_profile=None, schema="checklist", ids=None, provider="kilo", max_requests_per_minute=None):
+        gateway_profile=None, schema="checklist", ids=None, provider="kilo", max_requests_per_minute=None,
+        local=None):
     if schema not in LABEL_SCHEMAS:
         raise ValueError(f"Unknown label schema: {schema}")
     if provider not in PROVIDERS or (ollama and provider != "kilo"):
@@ -60,7 +77,11 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
         raise ValueError("Use a local model, a free Kilo model or another provider, and at least one worker")
     if ollama and gateway_profile:
         raise ValueError("The gateway profile applies only to gateway runs")
-    local_info = local_model_info(model) if ollama else {}
+    if local and not ollama:
+        raise ValueError("Local model settings apply only to local runs")
+    local_info = local_model_info(model, local) if ollama else {}
+    # Record only settings that differ from the defaults, so earlier local runs still resume.
+    local_info.update({"local_" + k: v for k, v in (local or {}).items() if LOCAL_DEFAULTS.get(k) != v})
     gateway_settings = {} if ollama else {"gateway_profile": resolve_gateway_profile(model, gateway_profile)}
     provider_settings = {"provider": provider} if provider != "kilo" else {}
     rows = load_passages(inputs)
@@ -91,7 +112,9 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
         if not ollama:
             existing.setdefault("gateway_profile", resolve_gateway_profile(model))
         existing.setdefault("label_schema", "legacy")  # runs from before the schema option
-        if bool(existing.get("ollama_digest")) != ollama or any(existing.get(k) != v for k, v in settings.items()):
+        existing_local = bool(existing.get("ollama_digest") or existing.get("llamacpp_model"))
+        # A larger context or output limit may finish passages that failed; each attempt's request.json records it.
+        if existing_local != ollama or any(existing.get(k) != v for k, v in settings.items() if k not in RERUN_SETTINGS):
             raise ValueError("This run was created with different inputs, model or codebook")
     else:
         save_json(meta, {**settings, "started_utc": datetime.now(timezone.utc).isoformat()})
@@ -172,7 +195,7 @@ def run(inputs, book, out, model, workers, previous_inputs=None, previous_run=No
             try:
                 if ollama:
                     return "new", classify_local(row, folder, rules, model, correction, model_info=local_info,
-                                                 schema=schema)
+                                                 schema=schema, local=local)
                 return "new", classify_one(row, folder, rules, model, correction, api_key=api_key, schema=schema,
                                            **provider_settings, **gateway_settings)
             except (HTTPError, URLError, TimeoutError, ConnectionError, HTTPException) as exc:
@@ -270,8 +293,26 @@ def main():
                      help="Send at most this many requests per minute, evenly spaced (e.g. 125 for a 150/min limit)")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--authenticated", action="store_true", help="Use KILO_API_KEY with the selected free model")
-    mode.add_argument("--ollama", action="store_true", help="Use the installed model at 127.0.0.1:11434")
+    mode.add_argument("--ollama", action="store_true",
+                      help="Use a local model: Ollama at 127.0.0.1:11434, or llama-server with --local-backend llamacpp")
+    local = cli.add_argument_group("local models (with --ollama)")
+    local.add_argument("--local-backend", choices=["ollama", "llamacpp"], default="ollama",
+                       help="llamacpp: llama.cpp's llama-server (default 127.0.0.1:8080), e.g. for split GGUF files")
+    local.add_argument("--local-url", help="Base URL of the local server")
+    local.add_argument("--think", default="false",
+                       help="Reasoning: false (default), true, or low/medium/high for gpt-oss")
+    local.add_argument("--num-ctx", type=int, default=LOCAL_DEFAULTS["num_ctx"],
+                       help="Context size; prompts reaching it are rejected. For llamacpp, match the server's per-slot context")
+    local.add_argument("--num-predict", type=int, default=LOCAL_DEFAULTS["num_predict"],
+                       help="Maximum output tokens, reasoning included (default 2048; use about 16384 with --think)")
     a = cli.parse_args()
+    think = {"false": False, "true": True}.get(a.think.lower(), a.think.lower())
+    local = {"backend": a.local_backend, "think": think, "num_ctx": a.num_ctx, "num_predict": a.num_predict,
+             **({"url": a.local_url} if a.local_url else {})}
+    local = {k: v for k, v in local.items() if LOCAL_DEFAULTS.get(k) != v} if a.ollama else None
+    if not a.ollama and (a.local_backend != "ollama" or a.local_url or think or a.num_ctx != LOCAL_DEFAULTS["num_ctx"]
+                         or a.num_predict != LOCAL_DEFAULTS["num_predict"]):
+        cli.error("Local model options need --ollama")
     api_key = None
     if a.authenticated or a.provider != "kilo":
         name = PROVIDERS[a.provider][1]
@@ -284,13 +325,13 @@ def main():
     a.out.mkdir(parents=True, exist_ok=True)
     with (a.out / "batch.lock").open("a") as lock_file:
         try:
-            fcntl.flock(lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            flock(lock_file, LOCK_EX | LOCK_NB)
         except BlockingIOError:
             cli.exit(1, "This output directory already has an active classification run.\n")
         success = run(a.inputs, a.codebook, a.out, a.model, a.workers, a.previous_inputs, a.previous_run,
                       api_key=api_key, ollama=a.ollama, gateway_profile=a.gateway_profile,
                       schema=a.label_schema, ids=read_ids(a.ids) if a.ids else None, provider=a.provider,
-                      max_requests_per_minute=a.max_requests_per_minute)
+                      max_requests_per_minute=a.max_requests_per_minute, local=local or None)
     raise SystemExit(0 if success else 1)
 
 
