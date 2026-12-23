@@ -143,3 +143,33 @@ uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/qwen4-thin
 ```
 
 推理會多花時間，但不推理的地端模型 κ 只有 0.57–0.68（見 `DECISIONS.md`）。
+
+## firm-year panel
+
+讀全量三個模型的標籤（`data/classification/full/` 下的 `luna-v7`、`muse-v7`、`qwen4-think-v7`）、全量的 `passage_filings.csv` 和 `data/cohort/cohort.csv`，寫出 `data/panel/`：
+
+```sh
+uv run python -m symsub.panel                  # 三模型多數決（預設）
+uv run python -m symsub.panel --labels luna    # 只用單一模型，做穩健性比較
+```
+
+- `passage_labels.csv`：逐段的章節、三個模型的主標籤與內容類型，以及實際採用的標籤與內容類型。
+- `firm_year.csv`：FY2022–FY2025 每份年報一列，各標籤段數、`n_no_majority`（三個模型都不同）、`n_excluded`（超過 20,000 字元沒送模型）、實質占比 `q`（實質 ÷ 實質加象徵，沒有 AI 主張時留空）與把 AI 提及算成象徵的 `q_mention_as_symbolic`。
+- `firm_year_breakdown.csv`：同樣的段數與 `q`，依章節（全部段落）和內容類型（只算實質與象徵）拆開；長表格式，`breakdown` 是 `section` 或 `content_type`，`value` 是章節或內容類型名稱，只列出至少有一段的組合，沒有那一列代表 0。
+- `firms.csv`：名單上每家公司一列，圈別與首次出現的 FY。`first_keyword_fy` 用 FY2019–FY2025 的關鍵字命中；`first_claim_fy`、`first_symbolic_fy`、`first_substantive_fy` 只看 FY2022–FY2025 的標籤，FY2022 以前就已揭露的公司會顯示 2022。
+
+標籤來源的決定見 `DECISIONS.md`。換來源會覆寫 `data/panel/`，各版要保留請另外存。
+
+## 假說分析
+
+讀 `data/panel/`，一個 script 出一組表或圖，寫到 `data/analysis/<假說>/`。換標籤來源時先重建 panel 再重跑；輸出的 `label_source` 欄記下用的是哪一版。
+
+```sh
+uv run python analysis/h1_diffusion.py    # H1：各圈首次揭露的累積比例
+uv run python analysis/h2_composition.py  # H2：各圈的實質占比 Q
+uv run python analysis/h3_cohorts.py      # H3：早晚梯次在相同追蹤距離的 Q
+```
+
+- H1 的分母是名單上該圈的全部公司（含之後退出的）。標籤只有 FY2022–FY2025，FY2022 是基期盛行率，FY2023 起才算新出現；關鍵字曲線（FY2019 起）只作參考。信賴區間是在各圈內重抽公司 1,000 次的 95% 百分位區間。新出現率（當年有交年報、還沒揭露過的公司中，當年首次出現的比例）也附信賴區間與圈間差距，用來區分「起跑點高」和「跑得快」。穩健性版本：只看年報全是 10-K 的公司（`10k_only`）、只用風險因子章節以外的段落判斷首次出現（`no_risk_factors`）、各圈排除最大的 SIC 2 位數產業（`drop_top_sic2`）、主要活動有爭議的代碼換到另一圈、改用單一模型的標籤。補充：每年有象徵、沒有實質的公司比例，以及象徵和實質哪個先出現。
+- H2 的 Q 只算有 AI 主張的年報，各圈各年取公司-年等權平均，不把整圈段落合起來算；信賴區間在各圈內重抽公司（連同其各年）。穩健性版本：AI 提及算成象徵、各圈排除最大的 SIC 2 位數產業、主要活動有爭議的代碼換到另一圈、只看 10-K 的公司、拿掉風險因子章節、只看至少 3 個主張的年報、改用單一模型的標籤。所有年份合起來的結果有兩種：全部公司-年一起平均（`all`），以及四年各自平均後再等權平均（`all_year_balanced`），後者不受各圈揭露集中在哪幾年影響。另附同一內容類型內的比較（補充，不是新假說）。
+- H3 的梯次照 DECISIONS：早期是關鍵字首次出現在 FY2020、FY2021，晚期是 FY2023，比較兩梯在第 e+2 年年報的 Q；進場前一年要有年報。追蹤年的年報缺漏、沒有命中、沒有 AI 主張的，分開列家數（`follow_up_status.csv`）。晚期 2 圈比較多，所以另報依晚期圈別組成加權的差距。穩健性版本：第 e+1 年、第 e+1 年只有象徵的公司（`symbolic_only`）、AI 提及算成象徵、含進場年不明的公司、各圈排除最大的 SIC 2 位數產業、只看 10-K、兩梯都取 FY2025（分開期間效果）、扣掉參照組（FY2019 就提 AI 的公司）同年的平均 Q、只用風險類以外的 AI 主張、改用單一模型的標籤。補充：首次實質揭露的時間（Kaplan–Meier）、同一內容類型內的比較。
