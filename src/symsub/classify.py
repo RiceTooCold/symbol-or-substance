@@ -84,6 +84,7 @@ def save_json(path, data):
 
 
 def load_passages(path):
+    csv.field_size_limit(max(csv.field_size_limit(), 2**30))  # full-corpus context fields exceed the 128 KiB default
     with path.open(encoding="utf-8-sig", newline="") as f:
         reader = csv.DictReader(f)
         required = {"passage_id", "section", "previous", "target", "following"}

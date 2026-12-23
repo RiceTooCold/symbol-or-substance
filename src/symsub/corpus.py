@@ -680,7 +680,7 @@ def _filing_passages(args):
     return filing_passages(*args)
 
 
-def step_passages(pilot: bool, workers: int) -> None:
+def step_passages(pilot: bool, workers: int, out_dir: Path = OUT_DIR) -> None:
     filings = pd.read_csv(FILINGS_CSV, dtype=str)
     if pilot:
         filings = filings[filings["cik"].isin(target_ciks(True))]
@@ -700,9 +700,9 @@ def step_passages(pilot: bool, workers: int) -> None:
                 print(f"  {i}/{len(jobs)} filings, {time.monotonic() - start:.0f}s", flush=True)
     summary = pd.DataFrame(summaries)
     passages = pd.DataFrame(passages)
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
-    summary.to_csv(PASSAGE_FILINGS_CSV, index=False)
-    passages.to_csv(PASSAGES_CSV, index=False)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    summary.to_csv(out_dir / PASSAGE_FILINGS_CSV.name, index=False)
+    passages.to_csv(out_dir / PASSAGES_CSV.name, index=False)
 
     print(f"filings: {len(summary)}, {time.monotonic() - start:.0f}s with {workers} workers")
     print(summary["status"].value_counts().to_string())
@@ -723,6 +723,8 @@ def main() -> None:
     parser.add_argument("step", choices=["pilot", "filings", "documents", "passages"])
     parser.add_argument("--pilot", action="store_true", help="only the firms in pilot_firms.csv (filings, passages)")
     parser.add_argument("--workers", type=int, default=4, help="processes for the passages step")
+    parser.add_argument("--out-dir", type=Path, default=OUT_DIR,
+                        help="where the passages step writes passages.csv and passage_filings.csv")
     args = parser.parse_args()
     if args.step == "pilot":
         step_pilot()
@@ -731,7 +733,7 @@ def main() -> None:
     elif args.step == "documents":
         step_documents()
     else:
-        step_passages(args.pilot, args.workers)
+        step_passages(args.pilot, args.workers, args.out_dir)
 
 
 if __name__ == "__main__":

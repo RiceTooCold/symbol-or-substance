@@ -139,3 +139,32 @@ def test_preparation_uses_corpus_boundaries_without_source_html(tmp_path):
     row, = read_csv(output / "passages.csv")
     assert row["target"] == "9% and the Company uses AI." and row["previous"] == "Growth of"
     assert json.loads((output / "preparation.json").read_text())["target_boundaries"] == "corpus"
+
+
+def test_local_run_resumes_with_a_larger_context_but_not_another_model_setting(tmp_path, monkeypatch):
+    import pytest
+
+    source = tmp_path / "input.csv"
+    with source.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=["passage_id", "target", "section", "previous", "following"])
+        writer.writeheader()
+        writer.writerow(dict(passage_id="a", section="other", target="AI rule", previous="", following=""))
+    book = tmp_path / "codebook.md"
+    book.write_text("book")
+    seen = []
+    monkeypatch.setattr(pilot_batch, "local_model_info", lambda model, local=None: {"llamacpp_model": "q.gguf"})
+
+    def classify(row, folder, *args, local=None, **kwargs):
+        seen.append(local)
+        folder.mkdir(parents=True)
+        raise ValueError("context limit")
+
+    monkeypatch.setattr(pilot_batch, "classify_local", classify)
+    base = {"backend": "llamacpp", "think": True}
+    out = tmp_path / "run"
+    pilot_batch.run(source, book, out, "local:35b", 1, ollama=True, local={**base, "num_ctx": 24576})
+    pilot_batch.run(source, book, out, "local:35b", 1, ollama=True,
+                    local={**base, "num_ctx": 65536, "num_predict": 32768})
+    assert seen[-1]["num_ctx"] == 65536 and seen[-1]["num_predict"] == 32768
+    with pytest.raises(ValueError, match="different inputs"):
+        pilot_batch.run(source, book, out, "local:35b", 1, ollama=True, local={**base, "think": "high", "num_ctx": 65536})

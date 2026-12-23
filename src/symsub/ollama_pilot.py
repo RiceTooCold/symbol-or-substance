@@ -1,4 +1,4 @@
-"""Run the same blinded classification prompt against a locally installed Ollama model."""
+"""Run the same blinded classification prompt against a local model: Ollama, or llama.cpp's llama-server."""
 
 import hashlib
 import json
@@ -6,21 +6,42 @@ import re
 import time
 from datetime import datetime, timezone
 from difflib import SequenceMatcher
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from .classify import (ANCHOR_KEYS, ANCHORS, CLAIM, CONTENT, LEGACY_CLAIM, LEGACY_MENTION, MENTION, STATUS,
                        parse_labels, passage_messages, save_json)
 
 BASE = "http://127.0.0.1:11434"
+LLAMACPP = "http://127.0.0.1:8080"
+# think: False, True, or a gpt-oss effort ("low", "medium", "high"). The defaults reproduce earlier runs.
+LOCAL_DEFAULTS = {"backend": "ollama", "think": False, "num_ctx": 16384, "num_predict": 2048}
+CONTEXT_LIMIT = "Local input reached its configured context limit"
 
 
-def local_model_info(model):
-    with urlopen(BASE + "/api/tags", timeout=10) as r:
+def local_settings(local=None):
+    settings = {**LOCAL_DEFAULTS, **(local or {})}
+    if settings["backend"] not in {"ollama", "llamacpp"}:
+        raise ValueError(f"Unknown local backend: {settings['backend']}")
+    settings.setdefault("url", BASE if settings["backend"] == "ollama" else LLAMACPP)
+    return settings
+
+
+def local_model_info(model, local=None):
+    settings = local_settings(local)
+    if settings["backend"] == "llamacpp":
+        # llama-server serves one model file; record which file and build answered.
+        with urlopen(settings["url"] + "/props", timeout=10) as r:
+            props = json.load(r)
+        if not props.get("model_path"):
+            raise ValueError("llama-server did not report its model file")
+        return {"llamacpp_model": props["model_path"], "llamacpp_build": str(props.get("build_info", ""))}
+    with urlopen(settings["url"] + "/api/tags", timeout=10) as r:
         installed = json.load(r)["models"]
     found = next((m for m in installed if m["name"] == model), None)
     if found is None or not found.get("digest"):
         raise ValueError(f"Ollama model is not installed: {model}")
-    with urlopen(BASE + "/api/version", timeout=10) as r:
+    with urlopen(settings["url"] + "/api/version", timeout=10) as r:
         version = json.load(r)["version"]
     return {"ollama_digest": found["digest"], "ollama_version": version}
 
@@ -132,7 +153,8 @@ def literal_evidence_choices(folder, target):
     return sorted(choices)
 
 
-def classify_local(row, folder, rules, model, correction=None, *, model_info, schema="checklist"):
+def classify_local(row, folder, rules, model, correction=None, *, model_info, schema="checklist", local=None):
+    settings = local_settings(local)
     folder.mkdir(parents=True, exist_ok=False)
     errors = correction or ""
     if correction:
@@ -163,28 +185,61 @@ def classify_local(row, folder, rules, model, correction=None, *, model_info, sc
     payload = {"model": model, "messages": passage_messages(row, rules, correction, schema), "stream": False,
                "format": label_schema(enforce_category_fields=category_error, enforce_governance_status=governance_error,
                                       evidence_pattern=evidence_pattern, evidence_choices=choices, schema=schema),
-               "think": False,
-               "options": {"temperature": 0, "seed": 42, "num_ctx": 16384, "num_predict": 2048}}
+               "think": settings["think"],
+               "options": {"temperature": 0, "seed": 42, "num_ctx": settings["num_ctx"],
+                           "num_predict": settings["num_predict"]}}
+    endpoint = settings["url"] + "/api/chat"
+    if settings["backend"] == "llamacpp":
+        # llama-server's OpenAI-compatible endpoint, with the same messages, schema and sampling.
+        # Its context size is set when the server starts; num_ctx is checked against the prompt below.
+        endpoint = settings["url"] + "/v1/chat/completions"
+        payload = {"model": model, "messages": payload["messages"], "stream": False,
+                   "temperature": 0, "seed": 42, "max_tokens": settings["num_predict"],
+                   "chat_template_kwargs": {"enable_thinking": bool(settings["think"])},
+                   "response_format": {"type": "json_schema",
+                                       "json_schema": {"name": "labels", "schema": payload["format"]}}}
     save_json(folder / "request.json", payload)
     start = time.monotonic()
-    receipt = {"endpoint": BASE + "/api/chat", "requested_model": model, **model_info,
+    receipt = {"endpoint": endpoint, "requested_model": model, **model_info,
                "timestamp_utc": datetime.now(timezone.utc).isoformat(), "passage_id": row["passage_id"],
                "codebook_sha256": hashlib.sha256(rules.encode()).hexdigest(), "passages": 1}
     save_json(folder / "run.json", receipt)
-    req = Request(receipt["endpoint"], data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
-    with urlopen(req, timeout=360) as response:
-        result = json.load(response)
-    content = result["message"]["content"]
-    prompt, completion = result["prompt_eval_count"], result["eval_count"]
-    receipt.update(returned_model=result["model"], response_id=result["created_at"],
-                   finish_reason=result.get("done_reason"), seconds=round(time.monotonic() - start, 3),
+    req = Request(endpoint, data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})
+    # Reasoning can run to the full num_predict before the answer starts.
+    timeout = 1800 if settings["think"] else 360
+    if settings["backend"] == "llamacpp":
+        try:
+            with urlopen(req, timeout=timeout) as response:
+                result = json.load(response)
+        except HTTPError as exc:
+            # llama-server refuses a prompt longer than a slot's context with 400. Treat it as this
+            # passage's input error, so the batch retries it and leaves it unresolved instead of stopping.
+            if exc.code == 400 and "context" in exc.read().decode("utf-8", "replace").lower():
+                save_json(folder / "run.json", {**receipt, "api_error": "context size exceeded"})
+                raise ValueError(CONTEXT_LIMIT) from exc
+            raise
+        choice = result["choices"][0]
+        content = choice["message"]["content"]
+        prompt = result["usage"]["prompt_tokens"]
+        completion = result["usage"]["completion_tokens"]
+        returned, response_id, finish = result.get("model"), result.get("id"), choice.get("finish_reason")
+        complete = finish == "stop"
+    else:
+        with urlopen(req, timeout=timeout) as response:
+            result = json.load(response)
+        content = result["message"]["content"]
+        prompt, completion = result["prompt_eval_count"], result["eval_count"]
+        returned, response_id, finish = result["model"], result["created_at"], result.get("done_reason")
+        complete = returned == model and result.get("done") and finish == "stop"
+    receipt.update(returned_model=returned, response_id=response_id,
+                   finish_reason=finish, seconds=round(time.monotonic() - start, 3),
                    usage={"prompt_tokens": prompt, "completion_tokens": completion,
                           "total_tokens": prompt + completion, "cost": 0})
     save_json(folder / "run.json", receipt)
     (folder / "response.txt").write_text(content, encoding="utf-8")
-    if result["model"] != model or not result.get("done") or receipt["finish_reason"] != "stop":
-        raise ValueError(f"Unexpected or incomplete Ollama response: {receipt['finish_reason']}")
-    if prompt >= payload["options"]["num_ctx"]-1:
+    if not complete:
+        raise ValueError(f"Unexpected or incomplete Ollama response: {finish}")
+    if prompt >= settings["num_ctx"]-1:
         raise ValueError("Ollama input reached its configured context limit")
     label = parse_labels(content, [row], schema)[0]
     save_json(folder / "label.json", label)

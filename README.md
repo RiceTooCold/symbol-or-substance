@@ -9,10 +9,12 @@
 - **分圈**：依產業分三圈。0 圈是 AI 生產者（半導體、軟體、雲端），1 圈是 OECD 高數位密集度產業，2 圈是低數位密集度產業。
 - **量測**：抽出 AI 段落，LLM 依 codebook 分類，人工雙編碼驗證。段落提到公司自己 AI 的具體系統、產品、流程、數字、負責單位或政策，算實質；只提 AI、沒有可查證的細節，算象徵。
 - **分析**：
-  - H1 兩種揭露是否都從 0 圈先出現；
-  - H2 外圈的實質占比是否較低；
-  - H3 晚加入的梯次是否較低；
-  - RQ2（探索性）首次揭露是否跟著同業走。
+  - RQ1 跨產業擴散：兩種揭露怎麼從 0 圈擴散到外圈。
+    - H1 兩種揭露是否都從 0 圈先出現；
+    - H2 外圈的實質占比是否較低。
+  - RQ2 公司怎麼加入 AI 揭露：加入時點和同業先前的揭露，和揭露是象徵或實質有什麼關聯。
+    - H3（加入時點）晚加入的梯次，實質占比是否較低；
+    - H4（同業先前的揭露）首次象徵揭露與同業先前揭露的關聯，是否比首次實質揭露強。
 - **外部驗證**：AI 專利、H-1B 的 AI 職缺、人工查證實質段落是否真的查得到。
 
 完整設計見 `docs/proposal.pdf`；之後改過的範圍與做法以 `DECISIONS.md` 為準。
@@ -47,7 +49,7 @@ src/symsub/    管線程式，uv run python -m symsub.<模組>
   external     PPUBS 專利、H-1B、SEC XBRL
   classify     LLM 分類與結果檢查（信度、稽核抽樣）
   panel        組 firm-year panel
-analysis/      H1–H3、RQ2 的分析與圖，一個 script 出一組表或圖
+analysis/      H1–H4 的分析與圖，一個 script 出一組表或圖
 codebook/      codebook 與編碼指引；人工編碼的樣本與結果是資料，放 Drive
 report/        期末報告
 tests/         uv run pytest
@@ -96,6 +98,51 @@ uv run python -m symsub.pilot_batch "$PILOT/12-firm-fy2022-25/input/passages.csv
 - 這 504 段用於試作及描述模型間分歧，其中 169 段曾用於修訂 codebook。建立人工評估集時，優先從非試作公司分層抽樣。如須從試作公司抽樣，先取得 codebook 組的校準段落 ID 並排除。兩人各自盲標，計算信度後裁決，以裁決結果衡量各模型準確度。
 - `passage_labels.csv` 的 `accepted_attempt`、`retry_count` 記錄原始標註用了幾次請求，包括沿用舊標註的段落。`retry_changed_messages`、`retry_changed_schema` 記錄最後一次與第一次送出的提示詞或輸出格式是否改變。精確設定與逐次錯誤見各批次的 `request.json`、`run.json` 和 `error.json`。失敗或尚未取得的段落保留待處理狀態。
 - 試作包含 Kilo 的免費 Nemotron（要求關閉推理、使用 JSON 物件）與本機 Ollama 的 Gemma 4 12B、Granite 4.2 8B（關閉推理、seed 42、JSON schema）。Flint 的預覽樣本使用串流推理，未填入其他模型的結果。Gateway 可選 `--gateway-profile no-reasoning` 或 `reasoning-stream`，有帳號時以 `--authenticated` 讀取 `KILO_API_KEY`。研究全量的模型、供應商與成本估計待組內定案。
+
+## 全量段落分類
+
+全體樣本沿用試作流程：切段、遮蔽申報公司、逐段分類。遮蔽規則由 `symsub.issuer_rules` 依公司名稱、SEC 舊名與股票代號自動產生，試作 12 家沿用審過的規則。自動規則未逐家審查，會漏掉三個字母以下的簡稱、子公司與帶公司名的產品名。目標段落超過 20,000 字元的是切段失敗，先排除。
+
+```sh
+FULL=data/classification/full
+uv run python -m symsub.corpus passages --workers 8 --out-dir "$FULL/corpus"
+uv run python -m symsub.issuer_rules "$FULL/issuer_rules.json" \
+  --keep data/classification/pilot/12-firm-fy2022-25/issuer_rules.json --corpus-passages "$FULL/corpus/passages.csv"
+uv run python -c "import json,csv,sys; w=csv.writer(sys.stdout); w.writerow(['cik']); [w.writerow([k]) for k in json.load(open('$FULL/issuer_rules.json'))]" > "$FULL/firms.csv"
+uv run python -m symsub.prepare_pilot "$FULL/issuer_rules.json" "$FULL/input" --corpus "$FULL/corpus" --firms "$FULL/firms.csv"
+uv run python -c "import csv; from symsub.classify import load_passages; print('\n'.join(r['passage_id'] for r in load_passages(__import__('pathlib').Path('$FULL/input/passages.csv')) if len(r['target']) <= 20000))" > "$FULL/ids-max20k.txt"
+uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/muse-v7" --ids "$FULL/ids-max20k.txt" \
+  --provider meta --model muse-ember-1.1 --codebook codebook/codebook.md --gateway-profile reasoning-stream \
+  --workers 48 --max-requests-per-minute 125
+```
+
+Luna 用同一指令，改成 `--provider openai --model gpt-6-luna`，限速依自己帳號的上限調整。全量結果放 Drive 的 `data/classification/full/<模型>/`；切段結果在 `full/corpus/`，不蓋掉 `data/corpus/` 的試作版。Luna 有 13 段引文沒通過驗證，`labels-forced.csv` 仍收下最後一次的標籤並標出原因（見 `DECISIONS.md`）。
+
+Meta 的 Muse 上限是每分鐘 150 次請求；`--max-requests-per-minute` 讓請求平均送出，避免瞬間超量被要求等 60 秒。斷網時所有 worker 暫停後重試；中斷後用同一指令續跑。
+
+### 地端模型（llama.cpp）
+
+Ollama 抓不了分片的 GGUF，也不能讓匯入的模型推理，所以 Qwen4 改用 llama.cpp 的 `llama-server`。`--num-ctx` 要等於伺服器每個 slot 的 context（`-c` 除以 `-np`），超過的段落會記為輸入錯誤、留待處理，不會讓整批停下。之後可用較大的 context、較少的 slot 補跑同一個輸出資料夾。
+
+```sh
+llama-server -m <第一個分片>.gguf --jinja -ngl 99 -c 294912 -np 12 --port 8080
+uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/qwen4-think-v7" --ids "$FULL/ids-max20k.txt" \
+  --ollama --local-backend llamacpp --model qwen4-35b-a3b-ud-iq4_xs --think true --num-ctx 24576 --num-predict 16384 \
+  --codebook codebook/codebook.md --workers 12
+```
+
+RTX 5090（32 GB）上 12 個 slot、每個 24k context 約用 29.6 GB，再多就會溢出到系統記憶體。
+
+補跑時只有 `--num-ctx`、`--num-predict`、`--local-url` 可以跟原本不同，每次請求的輸出上限記在該次的 `request.json`，`run.json` 記最後一次執行的設定。Qwen4 全量有 15 段超過 24k，用 2 個 slot、每個 64k 補跑；1 段推理 10 次都用完 16,384 的輸出上限，再用 1 個 slot 補跑：
+
+```sh
+llama-server -m <第一個分片>.gguf --jinja -ngl 99 -c 65536 -np 1 --port 8080
+uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/qwen4-think-v7" --ids "$FULL/ids-max20k.txt" \
+  --ollama --local-backend llamacpp --model qwen4-35b-a3b-ud-iq4_xs --think true --num-ctx 65536 --num-predict 32768 \
+  --codebook codebook/codebook.md --workers 1
+```
+
+推理會多花時間，但不推理的地端模型 κ 只有 0.57–0.68（見 `DECISIONS.md`）。
 
 ## firm-year panel
 
