@@ -1,0 +1,934 @@
+label_source,cik,name,sic,ring,entry_fy,cohort,clear_entry,e1_group,q_e1,q_e2
+majority,1000229,CORE LABORATORIES N V,1389,2,2020,early,True,other,,1.0
+majority,1000623,SCHWEITZER MAUDUIT INTERNATIONAL INC,2621,1,2023,late,True,other,,0.0
+majority,1001085,BROOKFIELD ASSET MANAGEMENT INC.,6512,2,2023,late,True,already_substantive,1.0,0.6666666666666666
+majority,1001233,"SANGAMO THERAPEUTICS, INC",2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1002242,ENI SPA,1311,2,2020,early,True,other,,1.0
+majority,1002910,AMEREN CORP,4931,2,2023,late,True,other,,
+majority,1004434,"AFFILIATED MANAGERS GROUP, INC.",6282,1,2023,late,True,other,,0.0
+majority,100517,"UNITED AIRLINES HOLDINGS, INC.",4512,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1005210,SUBURBAN PROPANE PARTNERS LP,5900,1,2023,late,True,symbolic_only,0.0,
+majority,101199,UNITED FIRE GROUP INC,6331,1,2023,late,True,other,,
+majority,1013237,FACTSET RESEARCH SYSTEMS INC,7370,0,2021,early,True,already_substantive,1.0,0.5
+majority,101382,UMB FINANCIAL CORP,6021,1,2023,late,True,other,,0.0
+majority,1013871,"NRG ENERGY, INC.",4911,2,2023,late,True,already_substantive,0.2,0.2
+majority,1014473,VERISIGN INC/CA,7371,0,2023,late,True,other,,0.3333333333333333
+majority,1014739,"OPTION CARE HEALTH, INC.",8082,2,2023,late,True,symbolic_only,0.0,
+majority,1017480,HIBBETT INC,5940,1,2020,early,True,other,,
+majority,1019849,"PENSKE AUTOMOTIVE GROUP, INC.",5500,1,2021,early,True,already_substantive,1.0,1.0
+majority,1020859,UNITED NATURAL FOODS INC,5141,1,2023,late,True,other,,0.0
+majority,1021561,"NU SKIN ENTERPRISES, INC.",5122,1,2023,late,True,other,,0.4
+majority,1021635,OGE ENERGY CORP.,4911,2,2023,late,True,other,,0.0
+majority,1022321,GENESIS ENERGY LP,4610,2,2023,late,True,other,,
+majority,1024478,"ROCKWELL AUTOMATION, INC",3829,1,2021,early,True,already_substantive,0.6666666666666666,0.5
+majority,1025996,KILROY REALTY CORP,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1026214,FEDERAL HOME LOAN MORTGAGE CORP,6111,1,2021,early,True,other,,0.0
+majority,102729,VALMONT INDUSTRIES INC,3440,2,2020,early,True,other,,0.8571428571428571
+majority,1028918,PACIFIC PREMIER BANCORP INC,6022,1,2023,late,True,already_substantive,0.5,
+majority,1030469,OFG BANCORP,6022,1,2023,late,True,other,,0.0
+majority,1030894,CELESTICA INC,3672,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1031203,GROUP 1 AUTOMOTIVE INC,5500,1,2020,early,True,other,,0.0
+majority,1031296,FIRSTENERGY CORP,4911,2,2023,late,True,other,,0.0
+majority,1031308,BENTLEY SYSTEMS INC,7372,0,2020,early,False,other,,0.6666666666666666
+majority,1032033,SLM CORP,6141,1,2020,early,True,other,,0.0
+majority,1032220,"MAXIMUS, INC.",7389,1,2021,early,True,symbolic_only,0.0,0.0
+majority,103379,V F CORP,2320,2,2023,late,True,other,,0.0
+majority,1034842,RIGEL PHARMACEUTICALS INC,2834,2,2023,late,True,other,,0.0
+majority,1035002,VALERO ENERGY CORP/TX,2911,2,2023,late,True,other,,
+majority,1035267,INTUITIVE SURGICAL INC,3842,1,2020,early,True,other,,1.0
+majority,1035443,"ALEXANDRIA REAL ESTATE EQUITIES, INC.",6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1037646,METTLER TOLEDO INTERNATIONAL INC/,3826,1,2023,late,True,already_substantive,0.5,0.3333333333333333
+majority,1037676,"ARCH RESOURCES, INC.",1221,2,2023,late,True,other,,
+majority,1038133,HESKA CORP,2835,2,2021,early,True,already_substantive,1.0,
+majority,1038143,ORANGE,4813,1,2020,early,True,other,,
+majority,1038357,PIONEER NATURAL RESOURCES CO,1311,2,2023,late,True,other,,
+majority,1038572,BRAZILIAN DISTRIBUTION CO COMPANHIA BRASILEIRA DE DISTR CBD,5411,1,2023,late,True,other,,
+majority,1039065,OSI SYSTEMS INC,3674,0,2020,early,True,other,,
+majority,1039399,FORMFACTOR INC,3674,0,2023,late,True,other,,0.0
+majority,1039828,AMERICAN EQUITY INVESTMENT LIFE HOLDING CO,6311,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1040829,"RYMAN HOSPITALITY PROPERTIES, INC.",6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1041061,YUM BRANDS INC,5812,2,2021,early,True,already_substantive,1.0,
+majority,104169,WALMART INC.,5331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1041792,ENERGY CO OF PARANA,4911,2,2023,late,True,other,,1.0
+majority,1042046,AMERICAN FINANCIAL GROUP INC,6331,1,2021,early,True,already_substantive,1.0,0.5
+majority,1042776,"PIEDMONT OFFICE REALTY TRUST, INC.",6512,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1043219,ANNALY CAPITAL MANAGEMENT INC,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1045450,EPR PROPERTIES,6798,2,2023,late,True,other,,
+majority,10456,BAXTER INTERNATIONAL INC,3841,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1046179,TAIWAN SEMICONDUCTOR MANUFACTURING CO LTD,3674,0,2020,early,True,other,,0.0
+majority,1046257,INGREDION INC,2040,2,2023,late,True,other,,0.0
+majority,1046311,CHOICE HOTELS INTERNATIONAL INC /DE,7011,2,2023,late,True,other,,0.0
+majority,1047862,CONSOLIDATED EDISON INC,4931,2,2023,late,True,other,,0.0
+majority,1048695,"F5, INC.",3576,0,2020,early,True,other,,0.5
+majority,104918,AVISTA CORP,4931,2,2023,late,True,other,,1.0
+majority,1049502,MKS INSTRUMENTS INC,3823,1,2021,early,True,other,,
+majority,1049782,BROOKLINE BANCORP INC,6035,1,2023,late,True,other,,
+majority,1051470,CROWN CASTLE INTERNATIONAL CORP,6798,2,2023,late,True,other,,
+majority,1051512,TELEPHONE & DATA SYSTEMS INC /DE/,4813,1,2023,late,True,other,,
+majority,105319,"WW INTERNATIONAL, INC.",7200,1,2020,early,True,other,,
+majority,1053507,AMERICAN TOWER CORP /MA/,6798,2,2023,late,True,symbolic_only,0.0,0.5
+majority,1054905,INNOSPEC INC.,2800,2,2023,late,True,symbolic_only,0.0,0.0
+majority,105634,"EMCOR GROUP, INC.",1731,2,2023,late,True,other,,0.0
+majority,1056903,AMERICAN STATES WATER CO,4941,2,2023,late,True,other,,1.0
+majority,1057706,FIRST BANCORP /PR/,6022,1,2023,late,True,other,,
+majority,1058090,CHIPOTLE MEXICAN GRILL INC,5812,2,2023,late,True,other,,0.0
+majority,1059556,MOODYS CORP /DE/,7320,1,2023,late,True,symbolic_only,0.0,0.0
+majority,106040,WESTERN DIGITAL CORP,3572,0,2023,late,True,symbolic_only,0.0,0.0
+majority,1060822,CARTERS INC,2300,2,2023,late,True,other,,
+majority,1061736,MEXICAN ECONOMIC DEVELOPMENT INC,2086,2,2020,early,True,other,,0.5
+majority,1062231,AMERICAN AXLE & MANUFACTURING HOLDINGS INC,3714,1,2023,late,True,other,,
+majority,1063761,SIMON PROPERTY GROUP INC /DE/,6798,2,2020,early,True,other,,
+majority,1065280,NETFLIX INC,7841,1,2023,late,True,other,,
+majority,106535,WEYERHAEUSER CO,6798,2,2021,early,True,symbolic_only,0.0,0.0
+majority,1065696,LKQ CORP,5010,1,2020,early,True,other,,0.0
+majority,106640,WHIRLPOOL CORP /DE/,3630,1,2023,late,True,other,,0.3333333333333333
+majority,1066605,HEIDRICK & STRUGGLES INTERNATIONAL INC,7361,1,2021,early,True,other,,
+majority,1067428,ANGLOGOLD ASHANTI LTD,1040,2,2020,early,True,other,,
+majority,1070494,ACADIA PHARMACEUTICALS INC,2834,2,2023,late,True,symbolic_only,0.0,0.25
+majority,1070750,"HOST HOTELS & RESORTS, INC.",6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1070985,"CORECIVIC, INC.",6798,2,2020,early,True,other,,1.0
+majority,1071371,BANCOLOMBIA SA,6029,1,2020,early,True,other,,0.0
+majority,1071739,CENTENE CORP,6324,1,2020,early,True,other,,1.0
+majority,1077771,UMPQUA HOLDINGS CORP,6035,1,2021,early,True,other,,
+majority,1078075,NETSCOUT SYSTEMS INC,7373,0,2023,late,True,other,,0.0
+majority,10795,BECTON DICKINSON & CO,3841,1,2023,late,True,already_substantive,0.5,0.2857142857142857
+majority,1083446,"APOLLO MEDICAL HOLDINGS, INC.",8742,1,2021,early,True,already_substantive,1.0,1.0
+majority,1084048,"ZIFF DAVIS, INC.",4822,1,2023,late,True,other,,1.0
+majority,1086222,AKAMAI TECHNOLOGIES INC,7389,1,2023,late,True,already_substantive,0.2,0.3333333333333333
+majority,1089063,"DICK'S SPORTING GOODS, INC.",5940,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1090727,UNITED PARCEL SERVICE INC,4210,2,2023,late,True,other,,0.0
+majority,1091667,"CHARTER COMMUNICATIONS, INC. /MO/",4841,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1091748,"ARGO GROUP INTERNATIONAL HOLDINGS, LTD.",6361,1,2023,late,True,already_substantive,1.0,
+majority,1092699,SPS COMMERCE INC,7372,0,2023,late,True,other,,0.0
+majority,1093691,PLUG POWER INC,3620,1,2020,early,True,other,,
+majority,109380,"ZIONS BANCORPORATION, NATIONAL ASSOCIATION /UT/",6021,1,2023,late,True,symbolic_only,0.0,0.6666666666666666
+majority,1094285,TELEDYNE TECHNOLOGIES INC,3812,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1094831,"BGC PARTNERS, INC.",6200,1,2023,late,True,symbolic_only,0.0,0.25
+majority,1094972,ULTRAPAR HOLDINGS INC,4924,2,2020,early,True,other,,0.0
+majority,1095565,HEALTHSTREAM INC,7370,0,2021,early,True,already_substantive,0.5,0.5
+majority,109563,APPLIED INDUSTRIAL TECHNOLOGIES INC,5080,1,2021,early,True,symbolic_only,0.0,0.0
+majority,1096343,MARKEL CORP,6331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1098972,AGENUS INC,2836,2,2021,early,True,already_substantive,1.0,
+majority,1099219,METLIFE INC,6311,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1099800,EDWARDS LIFESCIENCES CORP,3842,1,2021,early,True,other,,0.0
+majority,1101215,ALLIANCE DATA SYSTEMS CORP,7389,1,2021,early,True,symbolic_only,0.0,0.0
+majority,1101239,EQUINIX INC,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1103982,"MONDELEZ INTERNATIONAL, INC.",2000,2,2023,late,True,other,,0.0
+majority,1108134,BERKSHIRE HILLS BANCORP INC,6036,1,2021,early,True,already_substantive,1.0,1.0
+majority,1108426,PNM RESOURCES INC,4911,2,2023,late,True,already_substantive,0.5,0.0
+majority,1109357,EXELON CORP,4931,2,2023,late,True,other,,
+majority,1110803,"ILLUMINA, INC.",3826,1,2021,early,True,symbolic_only,0.0,0.0
+majority,1113169,PRICE T ROWE GROUP INC,6200,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1113232,AXCELIS TECHNOLOGIES INC,3559,1,2023,late,True,other,,
+majority,1115055,PINNACLE FINANCIAL PARTNERS INC,6021,1,2023,late,True,symbolic_only,0.0,
+majority,1115128,QUOTIENT TECHNOLOGY INC.,7310,1,2021,early,True,other,,
+majority,1116132,"TAPESTRY, INC.",3100,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1116942,TTM TECHNOLOGIES INC,3672,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1117297,"QUINSTREET, INC",7389,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1118417,"MODEL N, INC.",7370,0,2020,early,True,other,,0.0
+majority,1122491,BRF S.A.,2011,2,2021,early,True,other,,
+majority,1123452,SOUTHEAST AIRPORT GROUP,4581,2,2021,early,True,other,,
+majority,1124140,EXACT SCIENCES CORP,8071,2,2023,late,True,already_substantive,0.3333333333333333,0.5
+majority,1124198,FLUOR CORP,1600,2,2023,late,True,already_substantive,0.5,0.25
+majority,1124524,"CRYOPORT, INC.",2834,2,2020,early,True,other,,
+majority,1125345,MACROGENICS INC,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1127537,PULMONX CORP,3841,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1127703,PROASSURANCE CORP,6331,1,2023,late,True,already_substantive,0.4,0.4
+majority,1128928,FLOWERS FOODS INC,2000,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1130310,CENTERPOINT ENERGY INC,4911,2,2023,late,True,symbolic_only,0.0,0.25
+majority,1132105,"SPORTSMAN'S WAREHOUSE HOLDINGS, INC.",5940,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1133421,NORTHROP GRUMMAN CORP /DE/,3812,1,2021,early,True,symbolic_only,0.0,1.0
+majority,1135951,DR REDDYS LABORATORIES LTD,2834,2,2023,late,True,symbolic_only,0.0,0.5
+majority,1136869,"ZIMMER BIOMET HOLDINGS, INC.",3842,1,2020,early,True,other,,0.0
+majority,1138639,INFINERA CORP,3661,1,2023,late,True,symbolic_only,0.0,
+majority,1140536,WILLIS TOWERS WATSON PLC,6411,1,2020,early,True,other,,
+majority,1140625,EQUINOR ASA,2911,2,2021,early,True,other,,
+majority,1140859,AMERISOURCEBERGEN CORP,5122,1,2023,late,True,other,,0.0
+majority,1142750,AMN HEALTHCARE SERVICES INC,7363,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1144215,ACUITY BRANDS INC,3640,1,2021,early,True,already_substantive,1.0,0.5
+majority,1145197,INSULET CORP,3841,1,2020,early,True,other,,
+majority,11544,BERKLEY W R CORP,6331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1156039,"ANTHEM, INC.",6324,1,2023,late,True,already_substantive,0.25,0.3333333333333333
+majority,1156375,CME GROUP INC.,6200,1,2023,late,True,other,,0.0
+majority,1157557,ENERGY CO OF MINAS GERAIS,4911,2,2021,early,True,symbolic_only,0.0,0.0
+majority,1158324,"COGENT COMMUNICATIONS HOLDINGS, INC.",4899,1,2023,late,True,other,,
+majority,1158463,JETBLUE AIRWAYS CORP,4512,2,2023,late,True,already_substantive,0.14285714285714285,0.09090909090909091
+majority,1158895,LEMAITRE VASCULAR INC,3841,1,2023,late,True,other,,
+majority,1160951,"DUCK CREEK TECHNOLOGIES, INC.",7372,0,2020,early,False,other,,
+majority,1161125,BANK OF CHILE,6029,1,2021,early,True,already_substantive,1.0,0.6666666666666666
+majority,1163302,UNITED STATES STEEL CORP,3312,2,2023,late,True,other,,
+majority,1163653,NOMURA HOLDINGS INC,6211,1,2021,early,True,other,,
+majority,1163739,NABORS INDUSTRIES LTD,1381,2,2020,early,True,other,,
+majority,1164727,NEWMONT CORP /DE/,1040,2,2023,late,True,symbolic_only,0.0,0.5
+majority,1167379,ALCON INC,3851,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1169561,COMMVAULT SYSTEMS INC,7372,0,2020,early,True,other,,0.0
+majority,1172052,SAFETY INSURANCE GROUP INC,6331,1,2021,early,True,symbolic_only,0.0,0.0
+majority,1172724,GOLD FIELDS LTD,1040,2,2021,early,True,other,,0.0
+majority,1177609,"FIVE BELOW, INC",5331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1178879,"AMICUS THERAPEUTICS, INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1178970,PROVIDENT FINANCIAL SERVICES INC,6035,1,2023,late,True,other,,0.0
+majority,1179929,"MOLINA HEALTHCARE, INC.",6324,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1185348,PRA GROUP INC,7320,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1190723,TENARIS SA,3312,2,2023,late,True,already_substantive,0.5,0.5555555555555556
+majority,1192448,GLAUKOS CORP,3841,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1207179,GOLAR LNG LTD,4400,2,2023,late,True,other,,
+majority,1212545,WESTERN ALLIANCE BANCORPORATION,6022,1,2023,late,True,other,,0.0
+majority,1214816,AXIS CAPITAL HOLDINGS LTD,6331,1,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,1219601,CROWN HOLDINGS INC,3411,2,2023,late,True,other,,0.0
+majority,1224608,"CNO FINANCIAL GROUP, INC.",6321,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1232524,JAZZ PHARMACEUTICALS PLC,2834,2,2023,late,True,other,,0.0
+majority,1255474,WHITING PETROLEUM CORP,1311,2,2021,early,True,other,,
+majority,1258602,NELNET INC,6141,1,2023,late,True,already_substantive,0.25,0.2
+majority,1262976,CIMPRESS PLC,2750,1,2021,early,True,symbolic_only,0.0,0.0
+majority,12659,H&R BLOCK INC,7200,1,2023,late,True,already_substantive,0.5,0.25
+majority,1267238,"ASSURANT, INC.",6399,1,2023,late,True,symbolic_only,0.0,0.07142857142857142
+majority,1269238,TRIP.COM GROUP LTD,7389,1,2020,early,True,other,,0.375
+majority,1274173,JANUS HENDERSON GROUP PLC,6282,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1274494,"FIRST SOLAR, INC.",3674,0,2023,late,True,symbolic_only,0.0,0.0
+majority,1275187,ANGIODYNAMICS INC,3841,1,2023,late,True,already_substantive,1.0,1.0
+majority,1276187,ENERGY TRANSFER LP,4922,2,2023,late,True,other,,
+majority,1280452,MONOLITHIC POWER SYSTEMS INC,3674,0,2023,late,True,already_substantive,0.5,0.5
+majority,1281761,REGIONS FINANCIAL CORP,6021,1,2021,early,True,already_substantive,1.0,1.0
+majority,1283699,"T-MOBILE US, INC.",4812,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1284812,"COHEN & STEERS, INC.",6282,1,2023,late,True,other,,0.0
+majority,1286043,KITE REALTY GROUP TRUST,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1286681,DOMINOS PIZZA INC,5140,1,2023,late,True,other,,
+majority,1289848,HURON CONSULTING GROUP INC.,8742,1,2023,late,True,symbolic_only,0.0,0.08333333333333333
+majority,1298675,CUBESMART,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1299130,"PACIFIC BIOSCIENCES OF CALIFORNIA, INC.",3826,1,2023,late,True,already_substantive,1.0,1.0
+majority,1299709,"AXOS FINANCIAL, INC.",6035,1,2020,early,True,other,,0.0
+majority,1303523,BRITISH AMERICAN TOBACCO P.L.C.,2111,2,2020,early,True,other,,0.25
+majority,1306830,CELANESE CORP,2820,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1307954,HUNTSMAN CORP,2800,2,2023,late,True,other,,0.0
+majority,1308547,"DOLBY LABORATORIES, INC.",6794,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1318220,"WASTE CONNECTIONS, INC.",4953,2,2021,early,True,already_substantive,1.0,1.0
+majority,1318568,EVERI HOLDINGS INC.,7990,1,2023,late,True,symbolic_only,0.0,
+majority,1319947,DESIGNER BRANDS INC.,5661,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1320695,"TREEHOUSE FOODS, INC.",2030,2,2023,late,True,other,,
+majority,1321655,PALANTIR TECHNOLOGIES INC.,7372,0,2020,early,False,other,,0.0
+majority,1325964,"LIGHTWAVE LOGIC, INC.",3080,2,2023,late,True,other,,
+majority,1328581,BOISE CASCADE CO,5030,1,2023,late,True,already_substantive,0.5,0.5
+majority,1331520,HOME BANCSHARES INC,6022,1,2023,late,True,other,,
+majority,1331875,"FIDELITY NATIONAL FINANCIAL, INC.",6361,1,2023,late,True,other,,0.0
+majority,1332349,BROOKDALE SENIOR LIVING INC.,8050,2,2023,late,True,other,,
+majority,1333141,FRESENIUS MEDICAL CARE AG & CO. KGAA,8090,2,2020,early,True,other,,0.0
+majority,1333493,"EHEALTH, INC.",6411,1,2021,early,True,other,,
+majority,1333986,"EQUITABLE HOLDINGS, INC.",6411,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1334036,"CROCS, INC.",3021,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1334933,URANIUM ENERGY CORP,1090,2,2023,late,True,other,,
+majority,1334978,"CLEAR CHANNEL OUTDOOR HOLDINGS, INC.",7310,1,2023,late,True,already_substantive,1.0,0.0
+majority,1336917,"UNDER ARMOUR, INC.",2300,2,2023,late,True,other,,0.0
+majority,1336920,"LEIDOS HOLDINGS, INC.",7373,0,2020,early,True,other,,
+majority,1339605,"H&E EQUIPMENT SERVICES, INC.",7350,1,2023,late,True,other,,
+majority,1342874,TERNIUM S.A.,3312,2,2023,late,True,other,,0.0
+majority,1345016,YELP INC,7200,1,2020,early,True,other,,1.0
+majority,1345105,"COPA HOLDINGS, S.A.",4512,2,2023,late,True,other,,0.0
+majority,1345126,COMPASS DIVERSIFIED HOLDINGS,2510,1,2020,early,True,other,,
+majority,1346830,"CARA THERAPEUTICS, INC.",2834,2,2023,late,True,other,,0.0
+majority,1347557,PACIFIC AIRPORT GROUP,4581,2,2023,late,True,already_substantive,0.6666666666666666,0.6666666666666666
+majority,1347858,"22ND CENTURY GROUP, INC.",2111,2,2021,early,True,symbolic_only,0.0,
+majority,1361658,TRAVEL & LEISURE CO.,7011,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1364250,DOUGLAS EMMETT INC,6798,2,2023,late,True,other,,0.0
+majority,1364742,BLACKROCK INC.,6211,1,2020,early,True,other,,
+majority,1364885,"SPIRIT AEROSYSTEMS HOLDINGS, INC.",3728,1,2023,late,True,other,,
+majority,1365135,WESTERN UNION CO,7389,1,2020,early,True,other,,0.0
+majority,1370946,OWENS CORNING,3290,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1371285,"TRUPANION, INC.",6324,1,2020,early,True,other,,0.5
+majority,1374310,"CBOE GLOBAL MARKETS, INC.",6200,1,2021,early,True,other,,
+majority,1375877,CANADIAN SOLAR INC.,3674,0,2021,early,True,symbolic_only,0.0,0.0
+majority,1381197,"INTERACTIVE BROKERS GROUP, INC.",6211,1,2023,late,True,already_substantive,1.0,0.8
+majority,1382101,"SUTRO BIOPHARMA, INC.",2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1386278,GREEN DOT CORP,6199,1,2023,late,True,other,,
+majority,1387467,ALPHA & OMEGA SEMICONDUCTOR LTD,3674,0,2021,early,True,other,,
+majority,1389050,"ARCHROCK, INC.",4922,2,2023,late,True,other,,1.0
+majority,1389170,TARGA RESOURCES CORP.,4922,2,2023,late,True,other,,
+majority,1390777,BANK OF NEW YORK MELLON CORP,6022,1,2021,early,True,other,,0.0
+majority,1393311,PUBLIC STORAGE,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1393584,AMERICAN WELL CORP,7389,1,2020,early,False,other,,0.5
+majority,1393612,DISCOVER FINANCIAL SERVICES,6141,1,2020,early,True,other,,1.0
+majority,1395064,TAKEDA PHARMACEUTICAL CO LTD,2834,2,2020,early,True,other,,0.5
+majority,1396009,VULCAN MATERIALS CO,1400,2,2023,late,True,other,,0.0
+majority,1397702,SILK ROAD MEDICAL INC,3841,1,2023,late,True,other,,
+majority,1397911,LPL FINANCIAL HOLDINGS INC.,6200,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1398987,REALOGY HOLDINGS CORP.,6531,2,2023,late,True,symbolic_only,0.0,
+majority,1400891,"IHEARTMEDIA, INC.",4832,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1408100,"KENNEDY-WILSON HOLDINGS, INC.",6500,2,2021,early,True,symbolic_only,0.0,0.0
+majority,1411207,ALLISON TRANSMISSION HOLDINGS INC,3714,1,2023,late,True,other,,
+majority,1412408,"PHREESIA, INC.",7389,1,2021,early,True,already_substantive,1.0,0.0
+majority,1415404,ECHOSTAR CORP,4899,1,2023,late,True,other,,
+majority,1418135,KEURIG DR PEPPER INC.,2080,2,2021,early,True,already_substantive,1.0,0.0
+majority,1420800,COLFAX CORP,3561,1,2023,late,True,already_substantive,1.0,0.0
+majority,1422143,"KURA ONCOLOGY, INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1422930,"PUBMATIC, INC.",7370,0,2020,early,False,other,,0.2
+majority,1423774,ZUORA INC,7372,0,2020,early,True,other,,1.0
+majority,1424929,FOX FACTORY HOLDING CORP,3751,1,2023,late,True,other,,
+majority,1428336,"HEALTHEQUITY, INC.",7389,1,2023,late,True,already_substantive,0.4,0.25
+majority,1430162,COSAN S.A.,5500,1,2020,early,False,other,,
+majority,1433270,ANTERO RESOURCES CORP,1311,2,2023,late,True,other,,
+majority,1434621,"LENDINGTREE, INC.",6163,1,2023,late,True,other,,0.25
+majority,1434868,"ESPERION THERAPEUTICS, INC.",2834,2,2023,late,True,other,,0.0
+majority,1437107,"DISCOVERY, INC.",4841,1,2023,late,True,other,,
+majority,1438133,TANDEM DIABETES CARE INC,3841,1,2020,early,True,other,,0.0
+majority,1438533,"TRAVERE THERAPEUTICS, INC.",2834,2,2023,late,True,already_substantive,0.2,0.2
+majority,1438569,GRIFOLS SA,2834,2,2020,early,True,other,,
+majority,1439124,BRAZILIAN ELECTRIC POWER CO,4911,2,2021,early,True,other,,1.0
+majority,1439222,"AGIOS PHARMACEUTICALS, INC.",2834,2,2023,late,True,other,,
+majority,1441816,"MONGODB, INC.",7372,0,2023,late,True,already_substantive,0.16666666666666666,0.45454545454545453
+majority,1442836,"MERSANA THERAPEUTICS, INC.",2834,2,2023,late,True,symbolic_only,0.0,
+majority,1443669,PROTO LABS INC,3440,2,2021,early,True,already_substantive,1.0,0.5
+majority,1444380,NEVRO CORP,3841,1,2021,early,True,other,,0.0
+majority,1445305,WORKIVA INC,7372,0,2020,early,True,other,,
+majority,1447669,TWILIO INC,7372,0,2020,early,True,other,,
+majority,1448431,OPTIMIZERX CORP,7389,1,2020,early,True,other,,0.5
+majority,1451809,SITIME CORP,3674,0,2023,late,True,other,,0.0
+majority,1462120,"LIVE OAK BANCSHARES, INC.",6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1463101,"ENPHASE ENERGY, INC.",3674,0,2023,late,True,already_substantive,0.5,0.25
+majority,1466593,OTTER TAIL CORP,4911,2,2023,late,True,other,,
+majority,1468174,HYATT HOTELS CORP,7011,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1468328,ADDUS HOMECARE CORP,8082,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1468748,KODIAK SCIENCES INC.,2836,2,2023,late,True,already_substantive,0.5,0.125
+majority,14693,BROWN FORMAN CORP,2080,2,2023,late,True,other,,
+majority,1469367,SUNRUN INC.,3690,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1472787,FIRST AMERICAN FINANCIAL CORP,6361,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1474735,GENERAC HOLDINGS INC.,3621,1,2023,late,True,other,,
+majority,1475115,"EVENTBRITE, INC.",7370,0,2023,late,True,already_substantive,0.14285714285714285,0.45454545454545453
+majority,1475841,NATIONAL BANK HOLDINGS CORP,6021,1,2023,late,True,other,,
+majority,1475922,"PRIMERICA, INC.",6311,1,2020,early,True,other,,
+majority,1477641,DAQO NEW ENERGY CORP.,3674,0,2023,late,True,other,,
+majority,1477720,"ASANA, INC.",7372,0,2023,late,True,already_substantive,0.2692307692307692,0.25806451612903225
+majority,1481513,"JINKOSOLAR HOLDING CO., LTD.",3674,0,2023,late,True,other,,0.0
+majority,1481646,"ACCOLADE, INC.",7389,1,2020,early,False,other,,0.23076923076923078
+majority,1483994,HUAZHU GROUP LTD,7011,2,2020,early,True,other,,0.75
+majority,1484612,"OUTSET MEDICAL, INC.",3845,1,2020,early,False,other,,0.0
+majority,1486159,OASIS PETROLEUM INC.,1311,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1488813,"CUSTOMERS BANCORP, INC.",6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1492298,"SABRA HEALTH CARE REIT, INC.",6798,2,2023,late,True,other,,
+majority,1492691,KNIGHT-SWIFT TRANSPORTATION HOLDINGS INC.,4213,2,2023,late,True,other,,
+majority,14930,BRUNSWICK CORP,3510,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1494259,"CARGURUS, INC.",7374,0,2023,late,True,symbolic_only,0.0,0.2727272727272727
+majority,1495932,"EXP WORLD HOLDINGS, INC.",6531,2,2023,late,True,already_substantive,0.3333333333333333,0.0
+majority,1497770,"WALKER & DUNLOP, INC.",6199,1,2023,late,True,other,,
+majority,1498828,HOWARD HUGHES CORP,6798,2,2023,late,True,other,,0.0
+majority,1499505,ADECOAGRO S.A.,0100,2,2020,early,True,other,,1.0
+majority,1500217,"AMERICAN ASSETS TRUST, INC.",6798,2,2023,late,True,other,,0.0
+majority,1500435,"GOPRO, INC.",3861,1,2023,late,True,symbolic_only,0.0,0.4444444444444444
+majority,1501134,INVITAE CORP,8071,2,2020,early,True,other,,1.0
+majority,1506307,"KINDER MORGAN, INC.",4922,2,2023,late,True,other,,
+majority,1507079,"FLOOR & DECOR HOLDINGS, INC.",5211,1,2023,late,True,other,,
+majority,1510295,MARATHON PETROLEUM CORP,2911,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1514416,BANDWIDTH INC.,7372,0,2021,early,True,other,,0.2
+majority,1514991,AMC NETWORKS INC.,4841,1,2023,late,True,other,,
+majority,1516912,"ORIGIN BANCORP, INC.",6022,1,2023,late,True,other,,
+majority,1517022,"AKEBIA THERAPEUTICS, INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1517302,ARTISAN PARTNERS ASSET MANAGEMENT INC.,6282,1,2023,late,True,other,,0.0
+majority,1520262,ALKERMES PLC.,2834,2,2023,late,True,symbolic_only,0.0,
+majority,1520697,"ACADIA HEALTHCARE COMPANY, INC.",8093,2,2023,late,True,other,,
+majority,1524472,XYLEM INC.,3561,1,2023,late,True,other,,0.0
+majority,1524931,"CHUY'S HOLDINGS, INC.",5812,2,2023,late,True,other,,
+majority,1527469,ATHENE HOLDING LTD,6311,1,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,1528115,"ANNEXON, INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1531048,"INARI MEDICAL, INC.",3841,1,2021,early,True,other,,
+majority,1533232,BROOKFIELD RENEWABLE PARTNERS L.P.,4911,2,2023,late,True,other,,0.0
+majority,1535929,"VOYA FINANCIAL, INC.",6311,1,2023,late,True,other,,0.0
+majority,1543151,"UBER TECHNOLOGIES, INC",7389,1,2020,early,True,other,,0.0
+majority,1546417,"BLOOMIN' BRANDS, INC.",5812,2,2023,late,True,other,,0.0
+majority,1549595,"NURIX THERAPEUTICS, INC.",2834,2,2020,early,False,other,,0.5
+majority,1552000,MPLX LP,4610,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1555280,ZOETIS INC.,2834,2,2020,early,True,other,,1.0
+majority,1556593,NEW RESIDENTIAL INVESTMENT CORP.,6798,2,2023,late,True,already_substantive,0.5,0.0
+majority,1557746,"ACLARIS THERAPEUTICS, INC.",2834,2,2023,late,True,other,,
+majority,1559720,"AIRBNB, INC.",7340,1,2020,early,False,other,,0.2
+majority,1559865,"EVERTEC, INC.",7374,0,2023,late,True,symbolic_only,0.0,0.0
+majority,1560327,"RAPID7, INC.",7372,0,2023,late,True,symbolic_only,0.0,0.15384615384615385
+majority,1560385,LIBERTY MEDIA CORP,4833,1,2023,late,True,other,,
+majority,1562476,TAYLOR MORRISON HOME CORP,1531,2,2020,early,True,other,,0.0
+majority,1564406,"OAK STREET HEALTH, INC.",8000,2,2020,early,False,other,,0.0
+majority,1564618,"INDEPENDENT BANK GROUP, INC.",6022,1,2023,late,True,other,,
+majority,1564708,NEWS CORP,2711,1,2023,late,True,already_substantive,0.25,0.25
+majority,1567094,CNH INDUSTRIAL N.V.,3531,1,2021,early,True,symbolic_only,0.0,0.5
+majority,1570585,LIBERTY GLOBAL PLC,4841,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1571123,SCIENCE APPLICATIONS INTERNATIONAL CORP,7373,0,2021,early,True,already_substantive,1.0,0.42857142857142855
+majority,1571283,"REXFORD INDUSTRIAL REALTY, INC.",6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1571949,"INTERCONTINENTAL EXCHANGE, INC.",6200,1,2020,early,True,other,,1.0
+majority,1574540,PHYSICIANS REALTY TRUST,6798,2,2023,late,True,other,,
+majority,1576940,"CENTURY COMMUNITIES, INC.",1531,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1577526,"C3.AI, INC.",7372,0,2020,early,False,other,,0.8291139240506329
+majority,1577670,LADDER CAPITAL CORP,6798,2,2023,late,True,other,,0.3333333333333333
+majority,1577916,"PREMIER, INC.",8741,1,2021,early,True,symbolic_only,0.0,0.2857142857142857
+majority,1578732,"MARCUS & MILLICHAP, INC.",6531,2,2023,late,True,other,,
+majority,1579241,ALLEGION PLC,7381,1,2021,early,True,symbolic_only,0.0,1.0
+majority,1579298,"BURLINGTON STORES, INC.",5311,1,2023,late,True,other,,0.0
+majority,1579684,"GANNETT CO., INC.",2711,1,2020,early,True,other,,0.3333333333333333
+majority,1579877,OUTFRONT MEDIA INC.,6798,2,2023,late,True,other,,0.25
+majority,1580864,"VROOM, INC.",5500,1,2020,early,False,other,,0.25
+majority,1581280,TWIST BIOSCIENCE CORP,2836,2,2021,early,True,other,,0.0
+majority,1585364,PERRIGO CO PLC,2834,2,2023,late,True,other,,0.0
+majority,1585689,HILTON WORLDWIDE HOLDINGS INC.,7011,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1590714,ELEMENT SOLUTIONS INC,2890,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1591698,PAYLOCITY HOLDING CORP,7372,0,2021,early,True,already_substantive,0.3333333333333333,0.3333333333333333
+majority,1592057,ENVIVA INC.,2400,1,2023,late,True,other,,
+majority,1593538,NAVIENT CORP,6211,1,2021,early,True,other,,
+majority,1597033,SABRE CORP,7370,0,2023,late,True,symbolic_only,0.0,0.2
+majority,1599617,NOW INC.,3533,1,2023,late,True,other,,
+majority,1599901,"AVIDITY BIOSCIENCES, INC.",2834,2,2023,late,True,other,,0.0
+majority,1600033,"E.L.F. BEAUTY, INC.",2844,2,2023,late,True,symbolic_only,0.0,0.2
+majority,1601046,"KEYSIGHT TECHNOLOGIES, INC.",3823,1,2020,early,True,other,,0.8
+majority,1603145,"NEXTERA ENERGY PARTNERS, LP",4911,2,2023,late,True,other,,1.0
+majority,1604028,"ADVANCED DRAINAGE SYSTEMS, INC.",3086,2,2023,late,True,other,,
+majority,1604481,EURONAV NV,4412,2,2021,early,True,already_substantive,0.5,0.0
+majority,1604778,"QORVO, INC.",3674,0,2021,early,True,other,,0.0
+majority,1604821,"NATERA, INC.",8071,2,2021,early,True,already_substantive,0.5,1.0
+majority,1606498,"AVANOS MEDICAL, INC.",3842,1,2023,late,True,already_substantive,0.5,0.5
+majority,1609550,"INSPIRE MEDICAL SYSTEMS, INC.",3841,1,2021,early,True,other,,
+majority,1610466,"SHELL MIDSTREAM PARTNERS, L.P.",4610,2,2021,early,True,other,,
+majority,1610601,HELLO GROUP INC.,7372,0,2023,late,True,already_substantive,1.0,1.0
+majority,1610950,"SYNEOS HEALTH, INC.",8731,1,2020,early,True,other,,0.3333333333333333
+majority,1611005,KENON HOLDINGS LTD.,4911,2,2020,early,True,other,,1.0
+majority,1611647,"FRESHPET, INC.",2040,2,2023,late,True,other,,0.0
+majority,1611983,LIBERTY BROADBAND CORP,4841,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1616000,"XENIA HOTELS & RESORTS, INC.",7011,2,2023,late,True,other,,
+majority,1616543,"SENSEONICS HOLDINGS, INC.",3823,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1616707,WAYFAIR INC.,5961,1,2023,late,True,symbolic_only,0.0,0.2222222222222222
+majority,1616862,AXALTA COATING SYSTEMS LTD.,2851,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1617640,"ZILLOW GROUP, INC.",7389,1,2021,early,True,other,,0.0
+majority,1618755,RESTAURANT BRANDS INTERNATIONAL LIMITED PARTNERSHIP,5812,2,2023,late,True,other,,0.0
+majority,1618756,RESTAURANT BRANDS INTERNATIONAL INC.,5812,2,2023,late,True,other,,0.0
+majority,1619762,INTERNATIONAL GAME TECHNOLOGY PLC,7990,1,2023,late,True,other,,0.2
+majority,1620393,"NEXPOINT RESIDENTIAL TRUST, INC.",6798,2,2023,late,True,other,,
+majority,1623925,ANTERO MIDSTREAM CORP,4922,2,2023,late,True,other,,
+majority,1626115,PJT PARTNERS INC.,6282,1,2020,early,True,other,,
+majority,1626450,"BIGCOMMERCE HOLDINGS, INC.",7372,0,2023,late,True,symbolic_only,0.0,0.08695652173913043
+majority,1627223,CHEMOURS CO,2800,2,2023,late,True,other,,0.0
+majority,1628369,CUSHMAN & WAKEFIELD PLC,6500,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1628908,"EVOLENT HEALTH, INC.",8741,1,2023,late,True,already_substantive,0.5555555555555556,0.42857142857142855
+majority,1631569,COMMUNITY HEALTHCARE TRUST INC,6798,2,2023,late,True,other,,
+majority,1636222,WINGSTOP INC.,5812,2,2023,late,True,other,,
+majority,1637459,KRAFT HEINZ CO,2030,2,2021,early,True,symbolic_only,0.0,
+majority,1639877,FERROGLOBE PLC,1000,2,2021,early,True,other,,0.0
+majority,1640147,SNOWFLAKE INC.,7372,0,2020,early,False,other,,0.3333333333333333
+majority,1643269,"SUMO LOGIC, INC.",7372,0,2020,early,False,other,,1.0
+majority,1647088,WILLSCOT MOBILE MINI HOLDINGS CORP.,7350,1,2023,late,True,other,,
+majority,1647639,"UPSTART HOLDINGS, INC.",6199,1,2020,early,False,other,,0.2840909090909091
+majority,1649094,"VAXCYTE, INC.",2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1649749,FB FINANCIAL CORP,6022,1,2021,early,True,other,,
+majority,1649904,"RHYTHM PHARMACEUTICALS, INC.",2834,2,2021,early,True,other,,
+majority,1650107,COCA-COLA EUROPACIFIC PARTNERS PLC,2086,2,2020,early,True,other,,0.5
+majority,1650664,"EDITAS MEDICINE, INC.",2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1650729,"SITEONE LANDSCAPE SUPPLY, INC.",5040,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1650962,"WELBILT, INC.",3580,1,2020,early,True,other,,
+majority,1651308,"BEIGENE, LTD.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1651717,NOMAD FOODS LTD,2000,2,2020,early,True,other,,0.0
+majority,1652130,"INTELLIA THERAPEUTICS, INC.",2835,2,2023,late,True,already_substantive,1.0,0.0
+majority,1652535,"ICHOR HOLDINGS, LTD.",3674,0,2023,late,True,other,,0.0
+majority,1653242,BANK OF N.T. BUTTERFIELD & SON LTD,6029,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1653477,INGEVITY CORP,2800,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1653653,"RED ROCK RESORTS, INC.",7011,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1654151,"DECIPHERA PHARMACEUTICALS, INC.",2834,2,2023,late,True,other,,
+majority,1654795,BROOKFIELD BUSINESS PARTNERS L.P.,1700,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1655210,"BEYOND MEAT, INC.",2000,2,2023,late,True,other,,
+majority,1656472,CRONOS GROUP INC.,2833,2,2023,late,True,other,,0.0
+majority,1659166,FORTIVE CORP,3823,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1660134,"OKTA, INC.",7372,0,2023,late,True,already_substantive,0.4,0.0
+majority,1664703,BLOOM ENERGY CORP,3620,1,2021,early,True,other,,
+majority,1666071,"CARDLYTICS, INC.",7370,0,2023,late,True,symbolic_only,0.0,0.0
+majority,1666134,"BLACKLINE, INC.",7372,0,2020,early,True,other,,0.0
+majority,1666138,ATKORE INC.,3690,1,2021,early,True,other,,
+majority,1668397,"MEDPACE HOLDINGS, INC.",8731,1,2023,late,True,symbolic_only,0.0,
+majority,1668673,"PETIQ, INC.",5122,1,2023,late,True,other,,
+majority,1669162,"KINSALE CAPITAL GROUP, INC.",6331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,16732,CAMPBELL SOUP CO,2000,2,2023,late,True,other,,
+majority,1673985,ADVANSIX INC.,2821,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1674101,VERTIV HOLDINGS CO,3679,1,2023,late,True,other,,0.0
+majority,1674335,"JELD-WEN HOLDING, INC.",2430,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1674416,CRISPR THERAPEUTICS AG,2836,2,2023,late,True,other,,0.0
+majority,1677703,CONDUENT INC,7389,1,2020,early,True,other,,0.0
+majority,1680247,PROPETRO HOLDING CORP.,1389,2,2023,late,True,other,,
+majority,1681459,TECHNIPFMC PLC,3533,1,2020,early,True,other,,0.5
+majority,1681622,VAREX IMAGING CORP,3679,1,2023,late,True,other,,
+majority,1685040,"BRIGHTHOUSE FINANCIAL, INC.",6311,1,2023,late,True,other,,
+majority,1687229,INVITATION HOMES INC.,6510,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1688476,NEXTIER OILFIELD SOLUTIONS INC.,1389,2,2020,early,True,other,,1.0
+majority,1689548,"PRAXIS PRECISION MEDICINES, INC.",2834,2,2023,late,True,already_substantive,0.3333333333333333,0.0
+majority,1690680,"NEWMARK GROUP, INC.",6531,2,2023,late,True,symbolic_only,0.0,0.125
+majority,1691421,"LEMONADE, INC.",6331,1,2020,early,False,other,,0.4074074074074074
+majority,16918,"CONSTELLATION BRANDS, INC.",2080,2,2023,late,True,symbolic_only,0.0,
+majority,1692063,"SCHNEIDER NATIONAL, INC.",4213,2,2020,early,True,other,,0.0
+majority,1692819,VISTRA CORP.,4911,2,2023,late,True,other,,0.0
+majority,1699136,"CACTUS, INC.",3533,1,2023,late,True,other,,
+majority,1699150,INGERSOLL RAND INC.,3560,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1701758,LOVESAC CO,5712,1,2023,late,True,other,,
+majority,1703056,ADT INC.,7381,1,2021,early,True,already_substantive,1.0,0.0
+majority,1703057,ABCELLERA BIOLOGICS INC.,2834,2,2020,early,False,other,,0.0
+majority,1703399,SEA LTD,7380,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1704292,ZAI LAB LTD,2834,2,2023,late,True,other,,0.0
+majority,1706946,"VIRGIN GALACTIC HOLDINGS, INC",4700,2,2023,late,True,other,,
+majority,1710155,"NATIONAL VISION HOLDINGS, INC.",3851,1,2023,late,True,already_substantive,0.3333333333333333,1.0
+majority,1712184,LIBERTY LATIN AMERICA LTD.,4841,1,2023,late,True,other,,
+majority,1712463,RANPAK HOLDINGS CORP.,2670,1,2021,early,True,already_substantive,0.3333333333333333,0.5
+majority,1713683,"ZSCALER, INC.",7371,0,2020,early,True,other,,1.0
+majority,1717547,"BRIGHTSPIRE CAPITAL, INC.",6798,2,2023,late,True,other,,
+majority,1719395,"EARGO, INC.",3842,1,2020,early,False,other,,0.0
+majority,1720635,NVENT ELECTRIC PLC,3550,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1720990,FISKER INC./DE,3711,1,2020,early,True,other,,0.0
+majority,1721947,JAMF HOLDING CORP.,7372,0,2021,early,True,symbolic_only,0.0,0.0
+majority,1722482,"AVANTOR, INC.",3826,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1722684,"WYNDHAM HOTELS & RESORTS, INC.",7011,2,2023,late,True,other,,1.0
+majority,1722964,"Y-MABS THERAPEUTICS, INC.",2834,2,2023,late,True,symbolic_only,0.0,
+majority,1724521,"ARCUS BIOSCIENCES, INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1725160,"ZENTALIS PHARMACEUTICALS, INC.",2834,2,2020,early,False,other,,
+majority,1726445,"SEER, INC.",3826,1,2020,early,False,other,,0.3333333333333333
+majority,1730168,BROADCOM INC.,3674,0,2020,early,True,other,,0.5
+majority,1732845,WESTROCK CO,2650,1,2023,late,True,other,,
+majority,1737287,"ALLOGENE THERAPEUTICS, INC.",2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1739104,ELANCO ANIMAL HEALTH INC,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1739940,CIGNA CORP,6324,1,2020,early,True,other,,0.0
+majority,1741830,"KRONOS BIO, INC.",2834,2,2023,late,True,symbolic_only,0.0,
+majority,1743759,"CORSAIR GAMING, INC.",3577,0,2023,late,True,symbolic_only,0.0,0.0
+majority,1744489,WALT DISNEY CO,7990,1,2023,late,True,other,,
+majority,1744659,"AKERO THERAPEUTICS, INC.",2834,2,2023,late,True,other,,
+majority,1745317,"VELODYNE LIDAR, INC.",3569,1,2021,early,True,other,,
+majority,1747009,EQUITRANS MIDSTREAM CORP,4922,2,2023,late,True,other,,
+majority,1747079,BALLY'S CORP,7011,2,2021,early,True,already_substantive,0.3333333333333333,
+majority,1748824,BRIGHTSPHERE INVESTMENT GROUP INC.,6282,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1750,AAR CORP,3720,1,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,1750153,CANOO INC.,3714,1,2020,early,True,other,,
+majority,1750284,"OLEMA PHARMACEUTICALS, INC.",2834,2,2020,early,False,other,,
+majority,1751788,DOW INC.,2821,2,2020,early,True,other,,
+majority,1754301,FOX CORP,4833,1,2023,late,True,symbolic_only,0.0,0.5
+majority,1754820,"DESKTOP METAL, INC.",3559,1,2020,early,True,other,,0.5
+majority,1755672,"CORTEVA, INC.",0100,2,2023,late,True,other,,
+majority,1757073,ENVISTA HOLDINGS CORP,3843,1,2023,late,True,symbolic_only,0.0,0.4
+majority,1757898,STERIS PLC,3842,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1757932,"ROMEO POWER, INC.",3714,1,2020,early,True,other,,
+majority,1758057,"LUMINAR TECHNOLOGIES, INC./DE",3714,1,2021,early,True,other,,
+majority,1758766,"STEM, INC.",3690,1,2021,early,True,already_substantive,0.25,0.16666666666666666
+majority,1759546,LORDSTOWN MOTORS CORP.,3711,1,2020,early,True,other,,
+majority,1761612,BICYCLE THERAPEUTICS PLC,2834,2,2023,late,True,already_substantive,0.3333333333333333,0.0
+majority,1766502,"CHEWY, INC.",5961,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1768224,ARCTURUS THERAPEUTICS HOLDINGS INC.,2834,2,2023,late,True,other,,0.0
+majority,1771917,"KARUNA THERAPEUTICS, INC.",2834,2,2023,late,True,other,,
+majority,1772695,SUNNOVA ENERGY INTERNATIONAL INC.,4931,2,2023,late,True,other,,
+majority,1772757,DRAFTKINGS INC.,7990,1,2020,early,True,other,,
+majority,1773751,"HIMS & HERS HEALTH, INC.",8011,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1774155,BTRS HOLDINGS INC.,7371,0,2020,early,True,other,,
+majority,1776967,NATURA &CO HOLDING S.A.,2844,2,2023,late,True,other,,
+majority,1778016,I-MAB,2834,2,2021,early,True,other,,
+majority,1779020,"DANIMER SCIENTIFIC, INC.",2821,2,2020,early,False,other,,
+majority,1779474,"WM TECHNOLOGY, INC.",7372,0,2023,late,True,symbolic_only,0.0,0.0
+majority,1781335,OTIS WORLDWIDE CORP,3600,1,2023,late,True,other,,0.0
+majority,1781755,"BRP GROUP, INC.",6411,1,2021,early,True,other,,
+majority,1782594,GENETRON HOLDINGS LTD,8071,2,2020,early,False,other,,1.0
+majority,1782754,AZEK CO INC.,3089,2,2023,late,True,symbolic_only,0.0,
+majority,1783180,CARRIER GLOBAL CORP,3585,1,2020,early,False,other,,0.0
+majority,1783317,MCAFEE CORP.,7372,0,2020,early,False,other,,
+majority,1783398,UWM HOLDINGS CORP,6162,1,2023,late,True,already_substantive,0.2857142857142857,0.5625
+majority,1786352,"BILL.COM HOLDINGS, INC.",7372,0,2020,early,False,other,,0.25
+majority,1788882,"ROOT, INC.",6331,1,2020,early,False,other,,0.2
+majority,1791706,LI AUTO INC.,3711,1,2020,early,False,other,,
+majority,1791863,BROOKFIELD RENEWABLE CORP,4911,2,2023,late,True,other,,0.0
+majority,1792044,VIATRIS INC,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,1792267,BURNING ROCK BIOTECH LTD,8071,2,2020,early,False,other,,1.0
+majority,1792789,"DOORDASH, INC.",7389,1,2020,early,False,other,,
+majority,1793229,MULTIPLAN CORP,7389,1,2020,early,False,other,,0.4
+majority,1793862,DADA NEXUS LTD,7370,0,2020,early,False,other,,0.8333333333333334
+majority,1794515,ZOOMINFO TECHNOLOGIES INC.,7372,0,2020,early,False,other,,0.3333333333333333
+majority,1794669,"SHIFT4 PAYMENTS, INC.",7389,1,2023,late,True,already_substantive,0.5,0.0
+majority,1794783,"SELECTQUOTE, INC.",6411,1,2020,early,False,other,,0.3333333333333333
+majority,1795251,NANO-X IMAGING LTD.,3844,1,2020,early,False,other,,0.5531914893617021
+majority,1795579,CALLIDITAS THERAPEUTICS AB,2834,2,2023,late,True,other,,
+majority,1795589,KINGSOFT CLOUD HOLDINGS LTD,7372,0,2020,early,False,other,,0.3333333333333333
+majority,1796022,STEPSTONE GROUP INC.,6282,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1799208,"DUN & BRADSTREET HOLDINGS, INC.",7320,1,2020,early,False,other,,0.0
+majority,1800227,IAC/INTERACTIVECORP,7370,0,2021,early,True,other,,
+majority,1800347,"E2OPEN PARENT HOLDINGS, INC.",7374,0,2020,early,False,other,,0.6666666666666666
+majority,1800667,JFROG LTD,7372,0,2023,late,True,already_substantive,0.42857142857142855,0.25
+majority,1801075,AMERICAN NATIONAL GROUP INC,6311,1,2020,early,False,other,,
+majority,1801169,OPENDOOR TECHNOLOGIES INC.,6531,2,2020,early,False,other,,1.0
+majority,1801170,"CLOVER HEALTH INVESTMENTS, CORP. /DE",6324,1,2020,early,False,other,,0.5
+majority,1801661,SKILLZ INC.,7374,0,2020,early,False,other,,1.0
+majority,1802768,ROYALTY PHARMA PLC,2834,2,2023,late,True,other,,
+majority,1802883,"AGORA, INC.",7372,0,2020,early,False,other,,0.5
+majority,1803599,CONCENTRIX CORP,7389,1,2020,early,False,other,,0.42857142857142855
+majority,1803696,XPERI HOLDING CORP,3674,0,2020,early,False,other,,0.0
+majority,1803901,"TALKSPACE, INC.",8000,2,2021,early,True,already_substantive,0.3333333333333333,0.25
+majority,1804176,"BUTTERFLY NETWORK, INC.",3844,1,2020,early,False,other,,0.1111111111111111
+majority,1804591,23ANDME HOLDING CO.,2834,2,2021,early,True,symbolic_only,0.0,0.0
+majority,1805077,"EOS ENERGY ENTERPRISES, INC.",3690,1,2020,early,False,other,,
+majority,1805387,"CEREVEL THERAPEUTICS HOLDINGS, INC.",2834,2,2020,early,False,other,,0.3333333333333333
+majority,1807192,CHINDATA GROUP HOLDINGS LTD,7370,0,2020,early,False,other,,
+majority,1807707,"APPHARVEST, INC.",0100,2,2020,early,False,other,,0.2
+majority,1808220,"GOHEALTH, INC.",6411,1,2020,early,False,other,,0.5
+majority,1808834,"PROG HOLDINGS, INC.",7359,1,2023,late,True,other,,0.0
+majority,1809104,"ALIGHT, INC. / DELAWARE",7389,1,2020,early,False,other,,0.0
+majority,1809122,CUREVAC N.V.,2834,2,2020,early,False,other,,
+majority,1809519,"GOODRX HOLDINGS, INC.",7374,0,2020,early,False,other,,0.0
+majority,1809587,KE HOLDINGS INC.,6531,2,2020,early,False,other,,0.14285714285714285
+majority,1809987,"MIRION TECHNOLOGIES, INC.",3829,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1810019,"RACKSPACE TECHNOLOGY, INC.",7370,0,2020,early,False,other,,0.3333333333333333
+majority,1810806,UNITY SOFTWARE INC.,7372,0,2020,early,False,other,,
+majority,1810997,XPENG INC.,3711,1,2020,early,False,other,,
+majority,1811210,"LUCID GROUP, INC.",3711,1,2023,late,True,other,,1.0
+majority,1811856,"VIEW, INC.",3211,2,2021,early,False,already_substantive,0.2857142857142857,
+majority,1812364,"RELAY THERAPEUTICS, INC.",2836,2,2020,early,False,other,,0.6666666666666666
+majority,1814329,"ASTRA SPACE, INC.",4700,2,2023,late,True,other,,
+majority,1815442,"KYMERA THERAPEUTICS, INC.",2836,2,2021,early,True,already_substantive,0.3333333333333333,1.0
+majority,1816007,LUFAX HOLDING LTD,6199,1,2020,early,False,other,,0.5789473684210527
+majority,1816431,QUANTUM-SI INC,3829,1,2021,early,True,other,,
+majority,1816581,"OUSTER, INC.",3569,1,2021,early,True,already_substantive,1.0,1.0
+majority,1816590,COMPASS PATHWAYS PLC,2834,2,2020,early,False,other,,0.25
+majority,1817358,"ACADEMY SPORTS & OUTDOORS, INC.",5940,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1818093,BEAUTY HEALTH CO,3841,1,2021,early,True,symbolic_only,0.0,0.0
+majority,1818212,COHN ROBBINS HOLDINGS CORP.,6770,1,2020,early,False,other,,
+majority,1818383,"MEDIAALPHA, INC.",6399,1,2020,early,False,other,,1.0
+majority,1818874,"SOFI TECHNOLOGIES, INC.",6199,1,2021,early,True,symbolic_only,0.0,0.0
+majority,1819035,"METROMILE, INC.",6331,1,2020,early,False,other,,
+majority,1819574,"BARK, INC.",5990,1,2020,early,False,other,,0.6
+majority,1819580,YATSEN HOLDING LTD,2844,2,2020,early,False,other,,
+majority,1819881,PAYA HOLDINGS INC.,7389,1,2020,early,False,other,,0.0
+majority,1820721,"ARRAY TECHNOLOGIES, INC.",3990,1,2020,early,False,other,,0.5
+majority,1820877,APARTMENT INCOME REIT CORP.,6798,2,2020,early,False,other,,0.0
+majority,1820953,"AFFIRM HOLDINGS, INC.",6141,1,2021,early,False,already_substantive,0.14285714285714285,0.14285714285714285
+majority,1821393,"AARON'S COMPANY, INC.",7359,1,2021,early,True,symbolic_only,0.0,0.0
+majority,1822250,CONTEXTLOGIC INC.,5961,1,2020,early,False,other,,0.0
+majority,1822829,OZON HOLDINGS PLC,5961,1,2020,early,False,other,,0.3333333333333333
+majority,1823945,BLUE OWL CAPITAL INC.,6282,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1824814,COGNYTE SOFTWARE LTD.,7372,0,2020,early,False,other,,0.125
+majority,1825155,TELUS INTERNATIONAL (CDA) INC.,7374,0,2020,early,False,other,,0.42857142857142855
+majority,1826000,"LATCH, INC.",5072,1,2020,early,False,other,,0.0
+majority,1826168,TIM S.A.,4813,1,2020,early,False,other,,0.0
+majority,1826470,"PETCO HEALTH & WELLNESS COMPANY, INC.",5990,1,2020,early,False,other,,
+majority,1826889,"BEACHBODY COMPANY, INC.",5960,1,2020,early,False,other,,
+majority,1827090,"CERTARA, INC.",7372,0,2020,early,False,other,,0.36363636363636365
+majority,1832433,FERGUSON PLC,5070,1,2023,late,True,other,,
+majority,1835059,ARRIVAL,3711,1,2020,early,False,other,,
+majority,1835632,"MARVELL TECHNOLOGY, INC.",3674,0,2021,early,False,symbolic_only,0.0,0.0
+majority,18498,GENESCO INC,5661,1,2023,late,True,symbolic_only,0.0,0.0
+majority,1852244,"GXO LOGISTICS, INC.",4700,2,2021,early,False,symbolic_only,0.0,0.0
+majority,1902733,"NCINO, INC.",7372,0,2021,early,False,already_substantive,0.14285714285714285,0.2727272727272727
+majority,19617,JPMORGAN CHASE & CO,6021,1,2020,early,True,other,,
+majority,19745,CHESAPEAKE UTILITIES CORP,4923,2,2023,late,True,other,,
+majority,200406,JOHNSON & JOHNSON,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,20212,CHURCHILL DOWNS INC,7948,1,2023,late,True,other,,
+majority,20286,CINCINNATI FINANCIAL CORP,6331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,21076,CLOROX CO /DE/,2842,2,2023,late,True,other,,
+majority,21175,CNA FINANCIAL CORP,6331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,21535,COHU INC,3825,1,2023,late,True,already_substantive,0.6666666666666666,0.4
+majority,216085,HAVERTY FURNITURE COMPANIES INC,5712,1,2021,early,True,symbolic_only,0.0,
+majority,216228,ITT INC.,3561,1,2023,late,True,already_substantive,1.0,0.6666666666666666
+majority,21665,COLGATE PALMOLIVE CO,2844,2,2023,late,True,symbolic_only,0.0,0.0
+majority,230557,SELECTIVE INSURANCE GROUP INC,6331,1,2023,late,True,symbolic_only,0.0,0.25
+majority,23217,CONAGRA BRANDS INC.,2000,2,2023,late,True,symbolic_only,0.0,0.0
+majority,24545,MOLSON COORS BEVERAGE CO,2082,2,2023,late,True,symbolic_only,0.0,0.0
+majority,24741,CORNING INC /NY,3357,1,2023,late,True,symbolic_only,0.0,0.0
+majority,27419,TARGET CORP,5331,1,2023,late,True,already_substantive,0.5,0.0
+majority,277135,"W.W. GRAINGER, INC.",5000,1,2023,late,True,symbolic_only,0.0,0.0
+majority,277509,FEDERAL SIGNAL CORP /DE/,3711,1,2023,late,True,other,,
+majority,277948,CSX CORP,4011,2,2023,late,True,other,,
+majority,27996,DELUXE CORP,2780,1,2020,early,True,other,,0.0
+majority,29002,DIODES INC /DEL/,3674,0,2023,late,True,other,,
+majority,29644,DONALDSON CO INC,3564,1,2020,early,True,other,,
+majority,29905,DOVER CORP,3530,1,2020,early,True,other,,0.5
+majority,29989,OMNICOM GROUP INC.,7311,1,2023,late,True,symbolic_only,0.0,0.0
+majority,30625,FLOWSERVE CORP,3561,1,2020,early,True,other,,0.0
+majority,30697,WENDY'S CO,5810,2,2023,late,True,symbolic_only,0.0,0.0
+majority,310142,SENSIENT TECHNOLOGIES CORP,2860,2,2020,early,True,other,,1.0
+majority,310158,"MERCK & CO., INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,310764,STRYKER CORP,3841,1,2021,early,True,already_substantive,1.0,
+majority,313143,HAEMONETICS CORP,3841,1,2023,late,True,other,,
+majority,313927,CHURCH & DWIGHT CO INC /DE/,2840,2,2023,late,True,other,,0.0
+majority,314489,FIRST BUSEY CORP /NV/,6022,1,2023,late,True,already_substantive,1.0,1.0
+majority,31462,ECOLAB INC.,2840,2,2020,early,True,other,,
+majority,314808,VALARIS LTD,1381,2,2023,late,True,symbolic_only,0.0,0.0
+majority,315293,AON PLC,6411,1,2023,late,True,symbolic_only,0.0,0.0
+majority,316709,SCHWAB CHARLES CORP,6211,1,2023,late,True,symbolic_only,0.0,1.0
+majority,317788,"DIGITAL TURBINE, INC.",6794,1,2021,early,True,other,,
+majority,318154,AMGEN INC,2836,2,2023,late,True,already_substantive,0.75,0.2857142857142857
+majority,320121,TELOS CORP,7373,0,2020,early,True,other,,1.0
+majority,320187,"NIKE, INC.",3021,2,2023,late,True,symbolic_only,0.0,0.0
+majority,320193,APPLE INC,3571,0,2023,late,True,symbolic_only,0.0,0.0
+majority,34782,1ST SOURCE CORP,6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,351834,SUNOPTA INC.,5150,1,2023,late,True,other,,
+majority,352541,ALLIANT ENERGY CORP,4931,2,2023,late,True,other,,
+majority,354950,"HOME DEPOT, INC.",5211,1,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,356171,TRICO BANCSHARES /,6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,356309,NEW JERSEY RESOURCES CORP,4924,2,2023,late,True,other,,
+majority,36029,FIRST FINANCIAL BANKSHARES INC,6022,1,2023,late,True,other,,
+majority,36104,US BANCORP DE,6021,1,2023,late,True,already_substantive,1.0,0.0
+majority,36377,"FIRST HAWAIIAN, INC.",6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,37808,FNB CORP/PA/,6021,1,2023,late,True,other,,0.2
+majority,37996,FORD MOTOR CO,3711,1,2020,early,True,other,,1.0
+majority,39899,TEGNA INC,4833,1,2023,late,True,symbolic_only,0.0,0.0
+majority,39911,GAP INC,5651,1,2021,early,True,already_substantive,0.5,0.0
+majority,40211,GATX CORP,4700,2,2023,late,True,other,,0.0
+majority,40729,ALLY FINANCIAL INC.,6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,40987,GENUINE PARTS CO,5013,1,2023,late,True,other,,0.0
+majority,41719,GLATFELTER CORP,2621,1,2023,late,True,other,,
+majority,42888,GRACO INC,3561,1,2023,late,True,symbolic_only,0.0,0.0
+majority,4447,HESS CORP,2911,2,2023,late,True,other,,
+majority,45012,HALLIBURTON CO,1389,2,2020,early,True,other,,0.0
+majority,46080,"HASBRO, INC.",3944,1,2023,late,True,symbolic_only,0.0,0.0
+majority,46765,"HELMERICH & PAYNE, INC.",1381,2,2020,early,True,other,,
+majority,47111,HERSHEY CO,2060,2,2023,late,True,other,,
+majority,47217,HP INC,3570,0,2023,late,True,already_substantive,0.08333333333333333,0.06666666666666667
+majority,48898,HUBBELL INC,3670,1,2023,late,True,other,,0.0
+majority,49754,"DINE BRANDS GLOBAL, INC.",5812,2,2023,late,True,symbolic_only,0.0,0.0
+majority,4977,AFLAC INC,6321,1,2023,late,True,symbolic_only,0.0,0.0
+majority,51253,INTERNATIONAL FLAVORS & FRAGRANCES INC,2860,2,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,51434,INTERNATIONAL PAPER CO /NEW/,2621,1,2023,late,True,other,,
+majority,51644,"INTERPUBLIC GROUP OF COMPANIES, INC.",7311,1,2023,late,True,symbolic_only,0.0,
+majority,5272,"AMERICAN INTERNATIONAL GROUP, INC.",6331,1,2021,early,True,other,,
+majority,54381,KAMAN CORP,3760,1,2023,late,True,other,,
+majority,55067,KELLOGG CO,2040,2,2023,late,True,other,,
+majority,5513,UNUM GROUP,6321,1,2020,early,True,other,,
+majority,56873,KROGER CO,5411,1,2023,late,True,symbolic_only,0.0,0.0
+majority,56978,KULICKE & SOFFA INDUSTRIES INC,3674,0,2023,late,True,other,,0.0
+majority,58492,LEGGETT & PLATT INC,2510,1,2023,late,True,already_substantive,1.0,1.0
+majority,59478,ELI LILLY & CO,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,59558,LINCOLN NATIONAL CORP,6311,1,2020,early,True,other,,
+majority,60086,LOEWS CORP,6331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,60667,LOWES COMPANIES INC,5211,1,2023,late,True,already_substantive,0.3333333333333333,0.25
+majority,63276,MATTEL INC /DE/,3942,1,2023,late,True,symbolic_only,0.0,0.0
+majority,63754,MCCORMICK & CO INC,2090,2,2023,late,True,other,,0.0
+majority,64996,MERCURY GENERAL CORP,6331,1,2020,early,True,other,,
+majority,66004,MIDDLESEX WATER CO,4941,2,2023,late,True,symbolic_only,0.0,0.0
+majority,66570,MSA SAFETY INC,3842,1,2023,late,True,symbolic_only,0.0,0.0
+majority,67716,MDU RESOURCES GROUP INC,1400,2,2023,late,True,symbolic_only,0.0,0.0
+majority,700564,FULTON FINANCIAL CORP,6021,1,2023,late,True,symbolic_only,0.0,0.0
+majority,701374,SIX FLAGS ENTERTAINMENT CORP,7990,1,2023,late,True,other,,
+majority,701985,"BATH & BODY WORKS, INC.",5621,1,2023,late,True,already_substantive,1.0,0.25
+majority,70318,TENET HEALTHCARE CORP,8062,2,2023,late,True,symbolic_only,0.0,0.0
+majority,704562,"AVID BIOSERVICES, INC.",2834,2,2023,late,True,other,,
+majority,705432,SOUTHSIDE BANCSHARES INC,6022,1,2023,late,True,other,,
+majority,707549,LAM RESEARCH CORP,3559,1,2020,early,True,other,,
+majority,7084,ARCHER-DANIELS-MIDLAND CO,2070,2,2023,late,True,symbolic_only,0.0,0.0
+majority,708818,"NEXTGEN HEALTHCARE, INC.",7373,0,2021,early,True,other,,
+majority,712515,ELECTRONIC ARTS INC.,7372,0,2021,early,True,symbolic_only,0.0,
+majority,712537,FIRST COMMONWEALTH FINANCIAL CORP /PA/,6021,1,2020,early,True,other,,0.0
+majority,714310,VALLEY NATIONAL BANCORP,6021,1,2023,late,True,already_substantive,0.3333333333333333,0.25
+majority,715153,HONDA MOTOR CO LTD,3711,1,2020,early,True,other,,0.5
+majority,715957,"DOMINION ENERGY, INC",4911,2,2023,late,True,other,,
+majority,71691,NEW YORK TIMES CO,2711,1,2021,early,True,symbolic_only,0.0,0.0
+majority,717423,MURPHY OIL CORP,1311,2,2023,late,True,symbolic_only,0.0,0.0
+majority,717605,HEXCEL CORP /DE/,2821,2,2023,late,True,other,,0.3333333333333333
+majority,718877,"ACTIVISION BLIZZARD, INC.",7372,0,2021,early,True,already_substantive,1.0,
+majority,719245,WESTPAC BANKING CORP,6029,1,2020,early,True,other,,
+majority,720005,RAYMOND JAMES FINANCIAL INC,6211,1,2021,early,True,other,,
+majority,723188,"COMMUNITY BANK SYSTEM, INC.",6021,1,2023,late,True,other,,0.5
+majority,723254,CINTAS CORP,2320,2,2023,late,True,other,,0.0
+majority,72333,NORDSTROM INC,5651,1,2023,late,True,symbolic_only,0.0,
+majority,72444,"VAXART, INC.",2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,726854,CITY HOLDING CO,6021,1,2023,late,True,other,,
+majority,730464,ADTALEM GLOBAL EDUCATION INC.,8200,2,2021,early,True,other,,
+majority,730708,SEACOAST BANKING CORP OF FLORIDA,6022,1,2023,late,True,other,,0.0
+majority,731766,UNITEDHEALTH GROUP INC,6324,1,2023,late,True,symbolic_only,0.0,0.0
+majority,732712,VERIZON COMMUNICATIONS INC,4813,1,2021,early,True,symbolic_only,0.0,
+majority,732717,AT&T INC.,4813,1,2023,late,True,symbolic_only,0.0,0.0
+majority,732834,"CONTINENTAL RESOURCES, INC",1311,2,2023,late,True,other,,0.0
+majority,7332,SOUTHWESTERN ENERGY CO,1311,2,2020,early,True,other,,
+majority,733269,"LIVERAMP HOLDINGS, INC.",7374,0,2021,early,True,other,,
+majority,737468,WASHINGTON TRUST BANCORP INC,6022,1,2023,late,True,other,,
+majority,737758,TORO CO,3524,1,2023,late,True,other,,0.0
+majority,740260,"VENTAS, INC.",6798,2,2023,late,True,other,,0.25
+majority,743238,"SHYFT GROUP, INC.",3711,1,2023,late,True,symbolic_only,0.0,
+majority,745308,ST JOE CO,6552,2,2023,late,True,symbolic_only,0.0,0.5
+majority,745732,"ROSS STORES, INC.",5651,1,2023,late,True,other,,
+majority,746598,BRADY CORP,3990,1,2023,late,True,symbolic_only,0.0,0.0
+majority,750004,SCIENTIFIC GAMES CORP,7373,0,2023,late,True,symbolic_only,0.0,0.0
+majority,751364,"NATIONAL RETAIL PROPERTIES, INC.",6798,2,2023,late,True,other,,0.0
+majority,75252,OWENS & MINOR INC/VA/,5047,1,2023,late,True,other,,
+majority,753308,NEXTERA ENERGY INC,4911,2,2023,late,True,other,,0.3333333333333333
+majority,759944,CITIZENS FINANCIAL GROUP INC/RI,6022,1,2020,early,True,other,,0.0
+majority,763901,"POPULAR, INC.",6022,1,2023,late,True,other,,
+majority,764038,SOUTHSTATE CORP,6022,1,2023,late,True,already_substantive,0.25,0.2
+majority,764065,CLEVELAND-CLIFFS INC.,1000,2,2023,late,True,other,,0.0
+majority,764180,"ALTRIA GROUP, INC.",2111,2,2023,late,True,other,,
+majority,764478,BEST BUY CO INC,5731,1,2020,early,True,other,,0.0
+majority,764622,PINNACLE WEST CAPITAL CORP,4911,2,2023,late,True,already_substantive,1.0,0.5
+majority,766421,"ALASKA AIR GROUP, INC.",4512,2,2021,early,True,already_substantive,1.0,1.0
+majority,766704,WELLTOWER INC.,6798,2,2021,early,True,symbolic_only,0.0,
+majority,766829,SJW GROUP,4941,2,2023,late,True,other,,
+majority,769397,"AUTODESK, INC.",7372,0,2020,early,True,other,,0.25
+majority,772406,"CIRRUS LOGIC, INC.",3674,0,2023,late,True,symbolic_only,0.0,0.0
+majority,77360,PENTAIR PLC,3550,1,2023,late,True,other,,0.0
+majority,776901,INDEPENDENT BANK CORP,6022,1,2023,late,True,other,,0.0
+majority,77877,"PDC ENERGY, INC.",1311,2,2021,early,True,other,,
+majority,7789,ASSOCIATED BANC-CORP,6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,78003,PFIZER INC,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,780571,"ITRON, INC.",3825,1,2023,late,True,already_substantive,0.3333333333333333,0.5
+majority,784199,"ARTIVION, INC.",3841,1,2023,late,True,other,,
+majority,78814,PITNEY BOWES INC /DE/,3579,1,2023,late,True,other,,
+majority,788784,PUBLIC SERVICE ENTERPRISE GROUP INC,4931,2,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,793074,WERNER ENTERPRISES INC,4213,2,2023,late,True,already_substantive,0.5,0.5
+majority,793733,SKYWEST INC,4512,2,2023,late,True,other,,
+majority,793952,"HARLEY-DAVIDSON, INC.",3751,1,2023,late,True,symbolic_only,0.0,0.0
+majority,794367,"MACY'S, INC.",5311,1,2023,late,True,already_substantive,0.3333333333333333,0.2
+majority,795266,KB HOME,1531,2,2021,early,True,symbolic_only,0.0,0.0
+majority,795403,WATTS WATER TECHNOLOGIES INC,3490,2,2023,late,True,other,,0.0
+majority,797721,VIASAT INC,3663,1,2020,early,True,other,,0.0
+majority,798354,FISERV INC,7389,1,2020,early,True,other,,0.0
+majority,798359,CENTERSPACE,6798,2,2023,late,True,other,,0.0
+majority,798941,FIRST CITIZENS BANCSHARES INC /DE/,6022,1,2023,late,True,other,,
+majority,799233,HEARTLAND EXPRESS INC,4213,2,2023,late,True,other,,
+majority,801337,WEBSTER FINANCIAL CORP,6021,1,2023,late,True,symbolic_only,0.0,0.0
+majority,802481,PILGRIMS PRIDE CORP,2015,2,2023,late,True,other,,0.0
+majority,803649,EQUITY COMMONWEALTH,6798,2,2023,late,True,other,,
+majority,806968,WPP PLC,7311,1,2020,early,True,other,,
+majority,811156,CMS ENERGY CORP,4931,2,2023,late,True,other,,
+majority,812074,"O-I GLASS, INC. /DE/",3221,2,2023,late,True,other,,0.0
+majority,813762,ICAHN ENTERPRISES L.P.,3714,1,2023,late,True,other,,
+majority,815556,FASTENAL CO,5200,1,2020,early,True,other,,
+majority,818479,DENTSPLY SIRONA INC.,3843,1,2021,early,True,symbolic_only,0.0,0.0
+majority,819793,ALBANY INTERNATIONAL CORP /DE/,2221,2,2023,late,True,other,,0.0
+majority,820027,AMERIPRISE FINANCIAL INC,6282,1,2023,late,True,symbolic_only,0.0,0.0
+majority,820313,AMPHENOL CORP /DE/,3678,1,2023,late,True,symbolic_only,0.0,0.0
+majority,820318,II-VI INC,3827,1,2023,late,True,symbolic_only,0.0,0.0
+majority,821002,G III APPAREL GROUP LTD /DE/,2300,2,2023,late,True,other,,0.0
+majority,822416,PULTEGROUP INC/MI/,1531,2,2023,late,True,symbolic_only,0.0,0.0
+majority,822818,CLEAN HARBORS INC,4955,2,2023,late,True,symbolic_only,0.0,0.5
+majority,825313,ALLIANCEBERNSTEIN HOLDING L.P.,6282,1,2020,early,True,other,,
+majority,827052,EDISON INTERNATIONAL,4911,2,2023,late,True,other,,
+majority,827054,MICROCHIP TECHNOLOGY INC,3674,0,2020,early,True,other,,
+majority,82811,REGAL REXNORD CORP,3621,1,2023,late,True,other,,
+majority,828944,WSFS FINANCIAL CORP,6021,1,2021,early,True,symbolic_only,0.0,0.0
+majority,829224,STARBUCKS CORP,5810,2,2023,late,True,symbolic_only,0.0,0.0
+majority,831001,CITIGROUP INC,6021,1,2020,early,True,other,,
+majority,832101,IDEX CORP /DE/,3561,1,2023,late,True,symbolic_only,0.0,0.0
+majority,833079,MERITAGE HOMES CORP,1531,2,2021,early,True,already_substantive,1.0,1.0
+majority,833444,JOHNSON CONTROLS INTERNATIONAL PLC,3585,1,2020,early,True,other,,1.0
+majority,835403,DIAGEO PLC,2080,2,2023,late,True,already_substantive,0.4,0.75
+majority,84129,RITE AID CORP,5912,1,2020,early,True,other,,
+majority,842633,TRIMAS CORP,3460,2,2023,late,True,symbolic_only,0.0,0.0
+majority,845877,FEDERAL AGRICULTURAL MORTGAGE CORP,6111,1,2023,late,True,already_substantive,0.3333333333333333,0.3333333333333333
+majority,851968,MOHAWK INDUSTRIES INC,2273,2,2023,late,True,other,,0.0
+majority,853816,LANDSTAR SYSTEM INC,4213,2,2023,late,True,other,,0.5
+majority,85535,ROYAL GOLD INC,6795,1,2021,early,True,other,,
+majority,85961,RYDER SYSTEM INC,7510,1,2023,late,True,symbolic_only,0.0,0.0
+majority,859737,HOLOGIC INC,3844,1,2020,early,True,other,,0.6
+majority,860413,FIRST INTERSTATE BANCSYSTEM INC,6022,1,2023,late,True,other,,
+majority,860546,CORPORATE OFFICE PROPERTIES TRUST,6798,2,2020,early,True,other,,
+majority,860731,TYLER TECHNOLOGIES INC,7372,0,2023,late,True,already_substantive,0.8,0.0
+majority,861459,GRANITE CONSTRUCTION INC,1600,2,2023,late,True,symbolic_only,0.0,0.0
+majority,861878,STERICYCLE INC,4955,2,2023,late,True,other,,
+majority,864749,TRIMBLE INC.,3829,1,2020,early,True,other,,
+majority,866291,"ALLEGRO MICROSYSTEMS, INC.",3674,0,2023,late,True,other,,0.0
+majority,866374,FLEX LTD.,3672,1,2020,early,True,other,,0.0
+majority,868671,"GLACIER BANCORP, INC.",6022,1,2020,early,True,other,,
+majority,868780,"DORMAN PRODUCTS, INC.",3714,1,2023,late,True,other,,0.0
+majority,868857,AECOM,8711,1,2021,early,True,symbolic_only,0.0,
+majority,872589,"REGENERON PHARMACEUTICALS, INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,87347,SCHLUMBERGER LIMITED/NV,1389,2,2020,early,True,other,,0.0
+majority,874015,IONIS PHARMACEUTICALS INC,2834,2,2023,late,True,other,,0.0
+majority,874499,GULFPORT ENERGY CORP,1311,2,2023,late,True,other,,
+majority,874766,"HARTFORD FINANCIAL SERVICES GROUP, INC.",6331,1,2021,early,True,symbolic_only,0.0,0.0
+majority,875045,BIOGEN INC.,2836,2,2021,early,True,other,,
+majority,875320,VERTEX PHARMACEUTICALS INC / MA,2834,2,2023,late,True,already_substantive,1.0,0.0
+majority,876437,MGIC INVESTMENT CORP,6351,1,2020,early,True,other,,
+majority,878927,"OLD DOMINION FREIGHT LINE, INC.",4213,2,2023,late,True,symbolic_only,0.0,0.0
+majority,879101,KIMCO REALTY CORP,6798,2,2023,late,True,symbolic_only,0.0,1.0
+majority,879169,INCYTE CORP,8731,1,2023,late,True,other,,0.0
+majority,879407,"ARROWHEAD PHARMACEUTICALS, INC.",2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,879526,WABASH NATIONAL CORP,3715,1,2023,late,True,already_substantive,0.5,1.0
+majority,880266,AGCO CORP /DE,3523,1,2021,early,True,already_substantive,1.0,
+majority,880631,"WISDOMTREE INVESTMENTS, INC.",6211,1,2020,early,True,other,,
+majority,88121,SEABOARD CORP /DE/,5150,1,2023,late,True,other,,
+majority,8818,AVERY DENNISON CORP,2670,1,2023,late,True,symbolic_only,0.0,0.0
+majority,88205,SPX CORP,3540,1,2020,early,True,other,,1.0
+majority,882184,HORTON D R INC /DE/,1531,2,2023,late,True,other,,0.0
+majority,882796,BIOCRYST PHARMACEUTICALS INC,2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,882835,ROPER TECHNOLOGIES INC,3823,1,2023,late,True,symbolic_only,0.0,0.14285714285714285
+majority,883902,"CORNERSTONE BUILDING BRANDS, INC.",3448,2,2023,late,True,symbolic_only,0.0,0.0
+majority,883948,ATLANTIC UNION BANKSHARES CORP,6022,1,2023,late,True,other,,0.0
+majority,883984,ICU MEDICAL INC/DE,3841,1,2021,early,True,other,,
+majority,884614,UGI CORP /PA/,4932,2,2023,late,True,other,,
+majority,884624,ORTHOFIX MEDICAL INC.,3841,1,2021,early,True,other,,
+majority,884713,PRIMO WATER CORP /CN/,2086,2,2023,late,True,other,,
+majority,885550,CREDIT ACCEPTANCE CORP,6141,1,2023,late,True,already_substantive,1.0,0.0
+majority,885639,KOHLS CORP,5311,1,2023,late,True,other,,0.0
+majority,885725,BOSTON SCIENTIFIC CORP,3841,1,2023,late,True,other,,0.0
+majority,886163,LIGAND PHARMACEUTICALS INC,2834,2,2020,early,True,other,,
+majority,886346,KADANT INC,3550,1,2023,late,True,other,,
+majority,886982,GOLDMAN SACHS GROUP INC,6211,1,2023,late,True,already_substantive,0.6666666666666666,0.6666666666666666
+majority,887343,"COLUMBIA BANKING SYSTEM, INC.",6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,887359,VERICEL CORP,2836,2,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,887596,CHEESECAKE FACTORY INC,5812,2,2023,late,True,other,,0.0
+majority,888491,OMEGA HEALTHCARE INVESTORS INC,6798,2,2021,early,True,already_substantive,1.0,1.0
+majority,889132,POSCO HOLDINGS INC.,3312,2,2021,early,True,already_substantive,0.5,0.5
+majority,889331,LITTELFUSE INC /DE,3613,1,2023,late,True,other,,
+majority,88941,SEMTECH CORP,3674,0,2023,late,True,symbolic_only,0.0,0.0
+majority,89089,SERVICE CORP INTERNATIONAL,7200,1,2021,early,True,other,,
+majority,890926,RADIAN GROUP INC,6351,1,2020,early,True,other,,1.0
+majority,891024,"PATTERSON COMPANIES, INC.",5047,1,2023,late,True,other,,
+majority,891103,"MATCH GROUP, INC.",7370,0,2023,late,True,already_substantive,0.2857142857142857,0.2
+majority,893538,SM ENERGY CO,1311,2,2023,late,True,symbolic_only,0.0,0.0
+majority,893691,MASONITE INTERNATIONAL CORP,2430,1,2023,late,True,other,,
+majority,895421,MORGAN STANLEY,6211,1,2023,late,True,other,,
+majority,896159,CHUBB LTD,6331,1,2023,late,True,symbolic_only,0.0,0.0
+majority,896622,"APTARGROUP, INC.",3089,2,2023,late,True,other,,
+majority,897723,SANMINA CORP,3672,1,2021,early,True,symbolic_only,0.0,0.0
+majority,898174,REINSURANCE GROUP OF AMERICA INC,6311,1,2023,late,True,symbolic_only,0.0,0.0
+majority,899460,MANNKIND CORP,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,899689,VORNADO REALTY TRUST,6798,2,2023,late,True,other,,0.0
+majority,899715,"TANGER FACTORY OUTLET CENTERS, INC",6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,899923,MYRIAD GENETICS INC,2835,2,2020,early,True,other,,0.0
+majority,901491,PAPA JOHNS INTERNATIONAL INC,5812,2,2023,late,True,other,,0.0
+majority,901832,ASTRAZENECA PLC,2834,2,2021,early,True,other,,0.0
+majority,903129,GENTHERM INC,3714,1,2020,early,True,other,,0.0
+majority,906107,EQUITY RESIDENTIAL,6798,2,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,906345,CAMDEN PROPERTY TRUST,6798,2,2023,late,True,other,,0.0
+majority,906465,QCR HOLDINGS INC,6022,1,2023,late,True,symbolic_only,0.0,0.0
+majority,908937,SIRIUS XM HOLDINGS INC.,4832,1,2023,late,True,symbolic_only,0.0,0.0
+majority,909037,CHEMICAL & MINING CO OF CHILE INC,1400,2,2021,early,True,other,,
+majority,9092,BADGER METER INC,3824,1,2023,late,True,symbolic_only,0.0,0.0
+majority,910521,DECKERS OUTDOOR CORP,3021,2,2023,late,True,symbolic_only,0.0,0.0
+majority,910606,REGENCY CENTERS CORP,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,910631,COCA COLA FEMSA SAB DE CV,2086,2,2020,early,True,other,,0.0
+majority,910638,3D SYSTEMS CORP,7372,0,2021,early,True,already_substantive,1.0,1.0
+majority,91142,SMITH A O CORP,3630,1,2023,late,True,other,,
+majority,912615,URBAN OUTFITTERS INC,5651,1,2023,late,True,other,,0.0
+majority,912752,SINCLAIR BROADCAST GROUP INC,4833,1,2020,early,True,other,,1.0
+majority,912958,MILLICOM INTERNATIONAL CELLULAR SA,4812,1,2023,late,True,other,,
+majority,913142,BELDEN INC.,3357,1,2021,early,True,other,,
+majority,913241,"STEVEN MADDEN, LTD.",3140,2,2023,late,True,other,,0.3333333333333333
+majority,91419,J M SMUCKER CO,2033,2,2023,late,True,other,,
+majority,914208,INVESCO LTD.,6282,1,2023,late,True,symbolic_only,0.0,0.0
+majority,91440,SNAP-ON INC,3420,2,2023,late,True,other,,0.0
+majority,914475,NEUROCRINE BIOSCIENCES INC,2836,2,2023,late,True,symbolic_only,0.0,0.0
+majority,915389,EASTMAN CHEMICAL CO,2821,2,2021,early,True,already_substantive,1.0,
+majority,915912,AVALONBAY COMMUNITIES INC,6798,2,2023,late,True,symbolic_only,0.0,0.0
+majority,916540,DARLING INGREDIENTS INC.,2070,2,2023,late,True,symbolic_only,0.0,0.5
+majority,916789,HELEN OF TROY LTD,3634,1,2023,late,True,already_substantive,1.0,0.0
+majority,91767,SONOCO PRODUCTS CO,2650,1,2023,late,True,already_substantive,1.0,0.5
+majority,917851,VALE S.A.,1000,2,2023,late,True,already_substantive,1.0,0.5
+majority,920112,HEARTLAND FINANCIAL USA INC,6022,1,2023,late,True,other,,
+majority,920522,"ESSEX PROPERTY TRUST, INC.",6798,2,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,921299,FIBROGEN INC,2834,2,2023,late,True,symbolic_only,0.0,0.0
+majority,92230,TRUIST FINANCIAL CORP,6021,1,2023,late,True,already_substantive,1.0,0.25
+majority,922621,ERIE INDEMNITY CO,6411,1,2023,late,True,other,,
+majority,922864,APARTMENT INVESTMENT & MANAGEMENT CO,6798,2,2020,early,True,other,,
+majority,92380,SOUTHWEST AIRLINES CO,4512,2,2023,late,True,symbolic_only,0.0,0.16666666666666666
+majority,924805,FREEDOM HOLDING CORP.,6211,1,2023,late,True,already_substantive,0.25,0.3125
+majority,926326,"OMNICELL, INC",3571,0,2023,late,True,other,,0.0
+majority,927653,MCKESSON CORP,5122,1,2023,late,True,symbolic_only,0.0,0.0
+majority,929008,WESCO INTERNATIONAL INC,5063,1,2023,late,True,symbolic_only,0.0,0.125
+majority,929351,LIONS GATE ENTERTAINMENT CORP /CN/,7812,1,2023,late,True,other,,
+majority,930236,REDWOOD TRUST INC,6798,2,2023,late,True,other,,0.0
+majority,931148,GRAFTECH INTERNATIONAL LTD,3620,1,2023,late,True,symbolic_only,0.0,0.0
+majority,9326,BALCHEM CORP,2800,2,2023,late,True,already_substantive,1.0,1.0
+majority,933136,MR. COOPER GROUP INC.,6199,1,2023,late,True,symbolic_only,0.0,
+majority,93410,CHEVRON CORP,2911,2,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,935494,NATIONAL INSTRUMENTS CORP,7372,0,2020,early,True,other,,
+majority,935703,"DOLLAR TREE, INC.",5331,1,2023,late,True,other,,0.0
+majority,936468,LOCKHEED MARTIN CORP,3760,1,2020,early,True,other,,
+majority,937098,"TRINET GROUP, INC.",7389,1,2023,late,True,symbolic_only,0.0,0.3333333333333333
+majority,93751,STATE STREET CORP,6022,1,2020,early,True,other,,
+majority,937556,MASIMO CORP,3845,1,2023,late,True,other,,
+majority,940944,DARDEN RESTAURANTS INC,5812,2,2023,late,True,other,,0.0
+majority,943452,WESTINGHOUSE AIR BRAKE TECHNOLOGIES CORP,3743,1,2020,early,True,other,,
+majority,946581,TAKE TWO INTERACTIVE SOFTWARE INC,7372,0,2023,late,True,other,,0.0
+majority,947484,ARCH CAPITAL GROUP LTD.,6331,1,2023,late,True,already_substantive,0.5,0.5
+majority,96021,SYSCO CORP,5140,1,2023,late,True,already_substantive,1.0,1.0
+majority,96223,JEFFERIES FINANCIAL GROUP INC.,6211,1,2023,late,True,other,,1.0
+majority,97134,TENNANT CO,3580,1,2023,late,True,already_substantive,1.0,
+majority,97210,"TERADYNE, INC",3825,1,2021,early,True,other,,0.0
+majority,97745,THERMO FISHER SCIENTIFIC INC.,3829,1,2023,late,True,other,,0.0
+majority,98362,TIMKEN CO,3562,1,2023,late,True,other,,0.0

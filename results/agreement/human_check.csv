@@ -1,0 +1,16 @@
+item,passage_id,ring,fy,section,cell,luna,muse,qwen4,coder_1,coder_2,label_1,label_2,majority,coders_agree
+P01,0001554855-26-000796-00937,2,2025,mdna,disagree,symbolic,symbolic,substantive,B,F,symbolic,symbolic,symbolic,True
+P02,0001037646-25-000012-00060,1,2024,business,substantive,substantive,substantive,substantive,E,F,substantive,symbolic,substantive,False
+P03,0001490978-23-000024-00080,2,2022,business,substantive,substantive,substantive,substantive,A,B,substantive,substantive,substantive,True
+P04,0001102993-26-000014-00054,0,2025,business,disagree,symbolic,symbolic,substantive,B,D,substantive,substantive,symbolic,True
+P05,0000950170-24-023095-00050,2,2023,business,disagree,substantive,symbolic,symbolic,C,E,substantive,substantive,symbolic,True
+P06,0000950170-25-095300-00070,1,2024,business,disagree,symbolic,substantive,substantive,A,F,substantive,symbolic,substantive,False
+P07,0000890564-24-000006-00108,1,2023,risk_factors,symbolic,symbolic,symbolic,symbolic,B,C,symbolic,symbolic,symbolic,True
+P08,0000950170-25-056953-00468,1,2024,business,substantive,substantive,substantive,substantive,C,D,substantive,substantive,substantive,True
+P09,0001568100-26-000012-00306,0,2025,mdna,substantive,substantive,substantive,substantive,B,E,substantive,substantive,substantive,True
+P10,0001549595-26-000016-00525,2,2025,risk_factors,symbolic,symbolic,symbolic,symbolic,D,F,symbolic,symbolic,symbolic,True
+P11,0001326801-24-000012-00054,0,2023,business,symbolic,symbolic,symbolic,symbolic,A,E,symbolic,substantive,symbolic,False
+P12,0001628280-25-009110-00625,0,2024,other,symbolic,symbolic,symbolic,symbolic,C,F,symbolic,symbolic,symbolic,True
+P13,0001697862-26-000032-00247,2,2025,risk_factors,symbolic,symbolic,symbolic,symbolic,D,E,symbolic,ai_mention,symbolic,False
+P14,0000950170-23-011305-00062,0,2022,business,substantive,substantive,substantive,substantive,A,C,substantive,substantive,substantive,True
+P15,0001193125-25-054371-00379,1,2024,other,disagree,symbolic,substantive,substantive,A,D,substantive,substantive,substantive,True
