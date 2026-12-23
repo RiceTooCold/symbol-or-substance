@@ -4,7 +4,7 @@
 
 ## 產出
 
-都在 `data/corpus/`（Drive 同路徑）。
+寫到 `data/corpus/`。GitHub release `final-report` 的 `data.tar.gz` 裡，這個路徑是 12 家試作版，全量版在 `data/classification/full/corpus/`。
 
 **`passages.csv`**：FY2022–FY2025 命中字典的段落，一列一段。
 

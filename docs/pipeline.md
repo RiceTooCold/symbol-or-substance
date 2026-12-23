@@ -58,7 +58,7 @@ uv run python -m symsub.pilot_batch "$FULL/input/passages.csv" "$FULL/muse-v7" -
   --workers 48 --max-requests-per-minute 125
 ```
 
-Luna 用同一指令，改成 `--provider openai --model gpt-6-luna`，限速依自己帳號的上限調整。全量結果放 Drive 的 `data/classification/full/<模型>/`；切段結果在 `full/corpus/`，不蓋掉 `data/corpus/` 的試作版。Luna 有 13 段引文沒通過驗證，`labels-forced.csv` 仍收下最後一次的標籤並標出原因（見 `DECISIONS.md`）。
+Luna 用同一指令，改成 `--provider openai --model gpt-6-luna`，限速依自己帳號的上限調整。全量結果在 GitHub release `final-report` 的 `data/classification/full/<模型>/`；切段結果在 `full/corpus/`，不蓋掉 `data/corpus/` 的試作版。Luna 有 13 段引文沒通過驗證，`labels-forced.csv` 仍收下最後一次的標籤並標出原因（見 `DECISIONS.md`）。
 
 Meta 的 Muse 上限是每分鐘 150 次請求；`--max-requests-per-minute` 讓請求平均送出，避免瞬間超量被要求等 60 秒。斷網時所有 worker 暫停後重試；中斷後用同一指令續跑。
 

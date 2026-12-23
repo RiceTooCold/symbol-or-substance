@@ -1,6 +1,6 @@
 # LLM 分類試作（#10）
 
-2026-12-10。逐段標註，codebook 為定版（第四版加上 PR #13 審查的修改：假設、條件、可能、否定的用法算 AI 提及，類別改名為 `ai_claim`／`ai_mention`，claim test 的寫法；`codebook/codebook.md`，sha256 `cd749e16…cb473f322`）。三個模型都用定版重跑了調整集與驗證集。逐筆結果放 Drive 的 `data/classification/pilot/codebook-v7/`，這裡只記方法與一致性。
+2026-12-10。逐段標註，codebook 為定版（第四版加上 PR #13 審查的修改：假設、條件、可能、否定的用法算 AI 提及，類別改名為 `ai_claim`／`ai_mention`，claim test 的寫法；`codebook/codebook.md`，sha256 `cd749e16…cb473f322`）。三個模型都用定版重跑了調整集與驗證集。逐筆結果在 GitHub release `final-report` 的 `data/classification/pilot/codebook-v7/`，這裡只記方法與一致性。
 
 ## 設計：4 家調整、4 家驗證
 
